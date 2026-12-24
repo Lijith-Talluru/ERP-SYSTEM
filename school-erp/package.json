@@ -1,0 +1,16 @@
+{
+  "name": "school-erp-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-platform School ERP system (Web, iOS, Android) adapted 1:1 from the reference UI design system",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build:web": "npm --workspace=apps/web run build",
+    "dev:mobile": "npm --workspace=apps/mobile run start",
+    "typecheck": "npm --workspace=packages/design-system run typecheck && npm --workspace=packages/auth run typecheck && npm --workspace=apps/web run typecheck && npm --workspace=apps/mobile run typecheck"
+  }
+}

@@ -1,0 +1,39 @@
+:root {
+  /* Brand & Accents */
+  --ds-deep-indigo: #1E1B4B;
+  --ds-indigo-900: #232166;
+  --ds-indigo-700: #3730A3;
+  --ds-electric-blue: #4F46E5;
+  --ds-electric-blue-hover: #4338CA;
+  --ds-subtle-violet: #7C3AED;
+  --ds-soft-lavender: #EEF2FF;
+  --ds-lavender-mist: #F5F4FF;
+  --ds-lavender-border: #E0E7FF;
+
+  /* Surfaces */
+  --ds-canvas: #F5F6FB;
+  --ds-elevated: #FFFFFF;
+  --ds-subtle: #F1F3FA;
+  --ds-tonal: #ECEFFE;
+  --ds-frosted: rgba(255, 255, 255, 0.86);
+  --ds-dark-console: #131230;
+
+  /* Ink */
+  --ds-ink-primary: #0F172A;
+  --ds-ink-secondary: #334155;
+  --ds-ink-muted: #64748B;
+  --ds-ink-subtle: #94A3B8;
+
+  /* Borders */
+  --ds-border-hairline: rgba(226, 232, 240, 0.72);
+  --ds-border-subtle: #E2E8F0;
+  --ds-border-strong: #CBD5E1;
+
+  /* Shadows & Radii */
+  --ds-shadow-card: 0 10px 30px -12px rgba(24, 34, 94, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --ds-shadow-card-hover: 0 16px 36px -12px rgba(47, 91, 255, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --ds-shadow-hero: 0 20px 44px -16px rgba(47, 91, 255, 0.42);
+  --ds-radius-md: 14px;
+  --ds-radius-lg: 20px;
+  --ds-radius-xl: 24px;
+}

@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Oakridge School ERP",
+    "slug": "oakridge-school-erp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "schoolerp",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.oakridge.schoolerp"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1E1B4B"
+      },
+      "package": "com.oakridge.schoolerp"
+    },
+    "plugins": []
+  }
+}
