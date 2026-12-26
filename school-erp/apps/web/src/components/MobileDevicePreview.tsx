@@ -24,12 +24,16 @@ import {
   getLetterGrade,
   type SubjectInfo,
 } from '@school-erp/design-system';
+import type { AuthRole } from '@school-erp/auth';
 import { useSchoolErp } from '@/lib/SchoolErpContext';
 import { AbstractLogoMark } from './ds/AbstractLogoMark';
 import { OutlineNumber } from './ds/OutlineNumber';
 import { StudentAvatar } from './ds/StudentAvatar';
 import { StudentIdCardModal } from './ds/StudentIdCardModal';
 import { SubjectEmblem } from './ds/SubjectEmblem';
+import { AVATARS, ROLE_CONFIGS, ROLE_ORDER } from './auth-flow/data';
+import { OtpTwofold, type OtpTwofoldHandle } from './auth-flow/otp-twofold/OtpTwofold';
+import { CODE } from './auth-flow/service';
 
 interface MobileDevicePreviewProps {
   platform: 'ios' | 'android';
@@ -37,7 +41,19 @@ interface MobileDevicePreviewProps {
 
 export function MobileDevicePreview({ platform }: MobileDevicePreviewProps) {
   const isAndroid = platform === 'android';
-  const { state, submitLeaveRequest, raiseConcern, triggerAiCallForConcern } = useSchoolErp();
+  const { state, signInUser, submitLeaveRequest, raiseConcern, triggerAiCallForConcern } = useSchoolErp();
+  const [viewMode, setViewMode] = useState<'app' | 'auth'>('app');
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authStep, setAuthStep] = useState<'details' | 'verify' | 'photo'>('details');
+  const [authRole, setAuthRole] = useState<AuthRole>('student');
+  const [authEmail, setAuthEmail] = useState(ROLE_CONFIGS.student.demoEmail);
+  const [authPass, setAuthPass] = useState('oakridge123');
+  const [authName, setAuthName] = useState('');
+  const [authIdCode, setAuthIdCode] = useState(ROLE_CONFIGS.student.defaultId);
+  const [authExtra, setAuthExtra] = useState(ROLE_CONFIGS.student.extraOptions[0]);
+  const [authAvatar, setAuthAvatar] = useState(AVATARS[0].src);
+  const mobileOtpRef = useRef<OtpTwofoldHandle>(null);
+
   const [activeTab, setActiveTab] = useState<'home' | 'results' | 'analytics' | 'leave'>('home');
   const [chipFilter, setChipFilter] = useState<'all' | 'strong' | 'watch'>('all');
   const [selectedSubject, setSelectedSubject] = useState<SubjectInfo | null>(null);
@@ -72,19 +88,30 @@ export function MobileDevicePreview({ platform }: MobileDevicePreviewProps) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="rounded-full bg-[#161438] px-3.5 py-1 text-xs font-bold text-white">
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+        <span className="rounded-full bg-[#181824] px-3.5 py-1 text-xs font-bold text-white">
           {isAndroid ? 'Android · Material You' : 'iOS · iPhone'}
         </span>
         <button
           type="button"
-          onClick={() => setIsParentMode((p) => !p)}
+          onClick={() => setViewMode((v) => (v === 'app' ? 'auth' : 'app'))}
           className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-            isParentMode ? 'bg-[#4F46E5] text-white' : 'bg-white text-slate-600 shadow-xs'
+            viewMode === 'auth' ? 'bg-[#181824] text-white' : 'bg-white text-slate-700 shadow-xs'
           }`}
         >
-          {isParentMode ? 'Parent Mode' : 'Student Mode'}
+          {viewMode === 'auth' ? 'View App Home' : 'Mobile Login / Signup'}
         </button>
+        {viewMode === 'app' && (
+          <button
+            type="button"
+            onClick={() => setIsParentMode((p) => !p)}
+            className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+              isParentMode ? 'bg-[#4F46E5] text-white' : 'bg-white text-slate-600 shadow-xs'
+            }`}
+          >
+            {isParentMode ? 'Parent Mode' : 'Student Mode'}
+          </button>
+        )}
       </div>
 
       {/* Phone Shell */}
@@ -116,7 +143,218 @@ export function MobileDevicePreview({ platform }: MobileDevicePreviewProps) {
               'radial-gradient(95% 260px at 88% 6%, rgba(124, 58, 237, 0.16) 0%, transparent 70%), radial-gradient(85% 240px at 10% 42%, rgba(79, 70, 229, 0.12) 0%, transparent 70%), radial-gradient(90% 220px at 55% 95%, rgba(139, 92, 246, 0.14) 0%, transparent 72%), #F4F4FA',
           }}
         >
-          {selectedSubject ? (
+          {viewMode === 'auth' ? (
+            <div className="space-y-4 pb-6">
+              {/* Mobile Hero */}
+              <div
+                className="relative overflow-hidden rounded-[24px] p-4 text-white"
+                style={{ background: 'linear-gradient(135deg, #181824 0%, #27253B 62%, #3B355B 100%)' }}
+              >
+                <div className="flex items-center justify-between">
+                  <AbstractLogoMark size={28} />
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
+                    {ROLE_CONFIGS[authRole].panelChip}
+                  </span>
+                </div>
+                <h2 className="mt-3 text-lg font-extrabold leading-tight">
+                  {ROLE_CONFIGS[authRole].panelHeadline[0]} {ROLE_CONFIGS[authRole].panelHeadline[1]}
+                </h2>
+                <p className="mt-1 text-[11px] text-white/75">{ROLE_CONFIGS[authRole].loginSubtitle}</p>
+              </div>
+
+              {/* Log in / Sign up Switch */}
+              <div className="grid grid-cols-2 rounded-full bg-white p-1 shadow-xs">
+                {(['login', 'signup'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      setAuthMode(m);
+                      setAuthStep('details');
+                    }}
+                    className={`rounded-full py-1.5 text-xs font-bold transition ${
+                      authMode === m ? 'bg-[#181824] text-white' : 'text-slate-500'
+                    }`}
+                  >
+                    {m === 'login' ? 'Log in' : 'Sign up'}
+                  </button>
+                ))}
+              </div>
+
+              {/* 4-Role Pills */}
+              <div className="grid grid-cols-4 gap-1 rounded-full bg-white p-1 shadow-xs">
+                {ROLE_ORDER.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => {
+                      setAuthRole(r);
+                      setAuthEmail(ROLE_CONFIGS[r].demoEmail);
+                      setAuthIdCode(ROLE_CONFIGS[r].defaultId);
+                      setAuthExtra(ROLE_CONFIGS[r].extraOptions[0]);
+                    }}
+                    className={`rounded-full py-1.5 text-[10.5px] font-bold transition ${
+                      authRole === r ? 'bg-[#181824] text-white' : 'text-slate-600'
+                    }`}
+                  >
+                    {ROLE_CONFIGS[r].shortLabel}
+                  </button>
+                ))}
+              </div>
+
+              {authMode === 'login' ? (
+                <div className="space-y-2.5 rounded-[22px] bg-white p-4 shadow-xs">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase text-slate-400">
+                      {ROLE_CONFIGS[authRole].shortLabel} Email
+                    </div>
+                    <input
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#F4F5FB] px-3 py-2 text-xs font-semibold text-[#181824] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold uppercase text-slate-400">Password</div>
+                    <input
+                      type="password"
+                      value={authPass}
+                      onChange={(e) => setAuthPass(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#F4F5FB] px-3 py-2 text-xs font-semibold text-[#181824] outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      signInUser({
+                        name: ROLE_CONFIGS[authRole].label,
+                        email: authEmail,
+                        username: authEmail.split('@')[0] || 'member',
+                        role: authRole,
+                        idCode: authIdCode,
+                        extraOption: authExtra,
+                        photo: '/student-avatar.jpg',
+                      });
+                      setIsParentMode(authRole === 'parent');
+                      setViewMode('app');
+                    }}
+                    className="w-full rounded-full bg-[#181824] py-2.5 text-xs font-bold text-white shadow-sm"
+                  >
+                    Log in as {ROLE_CONFIGS[authRole].shortLabel}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3 rounded-[22px] bg-white p-4 shadow-xs">
+                  {authStep === 'details' && (
+                    <>
+                      <input
+                        value={authName}
+                        onChange={(e) => setAuthName(e.target.value)}
+                        placeholder="Full name"
+                        className="w-full rounded-xl bg-[#F4F5FB] px-3 py-2 text-xs font-semibold text-[#181824] outline-none"
+                      />
+                      <input
+                        value={authEmail}
+                        onChange={(e) => setAuthEmail(e.target.value)}
+                        placeholder="School email"
+                        className="w-full rounded-xl bg-[#F4F5FB] px-3 py-2 text-xs font-semibold text-[#181824] outline-none"
+                      />
+                      <input
+                        value={authIdCode}
+                        onChange={(e) => setAuthIdCode(e.target.value)}
+                        placeholder={ROLE_CONFIGS[authRole].idLabel}
+                        className="w-full rounded-xl bg-[#F4F5FB] px-3 py-2 text-xs font-semibold text-[#181824] outline-none"
+                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {ROLE_CONFIGS[authRole].extraOptions.map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setAuthExtra(opt)}
+                            className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                              authExtra === opt ? 'bg-[#EEF0FF] text-[#3730A3]' : 'bg-[#F4F5FB] text-slate-600'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setAuthStep('verify')}
+                        className="w-full rounded-full bg-[#181824] py-2.5 text-xs font-bold text-white"
+                      >
+                        Continue to OTP →
+                      </button>
+                    </>
+                  )}
+                  {authStep === 'verify' && (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => mobileOtpRef.current?.paste(CODE)}
+                        className="w-full rounded-xl bg-[#EEF0FF] py-1.5 text-[11px] font-bold text-[#3730A3]"
+                      >
+                        Tap to autofill {CODE}
+                      </button>
+                      <div className="origin-top scale-[0.95]">
+                        <OtpTwofold
+                          ref={mobileOtpRef}
+                          verify={async (c) => ({ ok: c === CODE, attemptsLeft: c === CODE ? 3 : 2 })}
+                          resend={async () => {}}
+                          onContinue={() => setAuthStep('photo')}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {authStep === 'photo' && (
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3 rounded-2xl bg-[#181824] p-3 text-white">
+                        <img src={authAvatar} alt="" className="size-10 rounded-full object-cover" />
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-bold">{authName || 'Oakridge Member'}</div>
+                          <div className="truncate text-[10px] text-white/70">
+                            {authIdCode} · {authExtra}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex justify-between">
+                        {AVATARS.map((a) => (
+                          <button
+                            key={a.id}
+                            type="button"
+                            onClick={() => setAuthAvatar(a.src)}
+                            className={`rounded-full p-0.5 ${authAvatar === a.src ? 'ring-2 ring-[#181824]' : ''}`}
+                          >
+                            <img src={a.src} alt="" className="size-9 rounded-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          signInUser({
+                            name: authName || 'Oakridge Member',
+                            email: authEmail,
+                            username: (authName || 'member').toLowerCase().replace(/\s+/g, '.'),
+                            role: authRole,
+                            idCode: authIdCode,
+                            extraOption: authExtra,
+                            photo: authAvatar,
+                          });
+                          setIsParentMode(authRole === 'parent');
+                          setViewMode('app');
+                        }}
+                        className="w-full rounded-full bg-[#181824] py-2.5 text-xs font-bold text-white"
+                      >
+                        Finish &amp; Open App
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : selectedSubject ? (
             (() => {
               const sa = computeAttendanceSummary(state.attendance, student.id, selectedSubject.code);
               const subRes = state.testResults.filter(

@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronLeft, ChevronRight, Menu, Search, X } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, Search, X } from 'lucide-react';
+import { useSchoolErp } from '@/lib/SchoolErpContext';
 import { AbstractLogoMark } from './AbstractLogoMark';
 
 export interface NavItem {
@@ -46,6 +47,7 @@ export function CollapsibleShell({
 }: CollapsibleShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { signOutUser } = useSchoolErp();
 
   const railClasses = darkRail
     ? 'bg-[#131232] text-white border-r border-white/10'
@@ -153,14 +155,26 @@ export function CollapsibleShell({
 
       <div className="space-y-3 pt-3">
         {!compact && !embedded && (
-          <Link
-            href="/"
-            className={`block px-2.5 text-[11px] font-semibold ${
-              darkRail ? 'text-zinc-400 hover:text-white' : 'text-zinc-400 hover:text-[#2F5BFF]'
-            }`}
-          >
-            ← Switch Platform View
-          </Link>
+          <div className="flex items-center justify-between px-2.5">
+            <Link
+              href="/mobile"
+              className={`text-[11px] font-semibold ${
+                darkRail ? 'text-zinc-400 hover:text-white' : 'text-zinc-400 hover:text-[#2F5BFF]'
+              }`}
+            >
+              Mobile Preview →
+            </Link>
+            <Link
+              href="/login"
+              onClick={() => signOutUser()}
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                darkRail ? 'text-rose-300 hover:text-rose-200' : 'text-rose-500 hover:text-rose-600'
+              }`}
+            >
+              <LogOut className="h-3 w-3" />
+              Sign out
+            </Link>
+          </div>
         )}
 
         <div

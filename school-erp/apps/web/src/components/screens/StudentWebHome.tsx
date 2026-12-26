@@ -53,6 +53,7 @@ export function StudentWebHome({
     state,
     activeRole,
     setActiveRole,
+    signOutUser,
     submitLeaveRequest,
     raiseConcern,
     triggerAiCallForConcern,
@@ -61,6 +62,10 @@ export function StudentWebHome({
 
   const [isEmpty, setIsEmpty] = useState(false);
   const [isParentView, setIsParentView] = useState(initialParentMode || activeRole === 'parent');
+
+  useEffect(() => {
+    setIsParentView(initialParentMode || activeRole === 'parent');
+  }, [activeRole, initialParentMode]);
   const [activeSection, setActiveSection] = useState<StudentSection>('home');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
@@ -423,6 +428,24 @@ export function StudentWebHome({
               <Bell className="h-4 w-4" />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500" />
             </button>
+
+            {!embedded && (
+              <>
+                <a
+                  href="/mobile"
+                  className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#181824] shadow-xs hover:bg-white transition"
+                >
+                  Mobile
+                </a>
+                <a
+                  href="/login"
+                  onClick={() => signOutUser()}
+                  className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-rose-600 shadow-xs hover:bg-rose-50 transition"
+                >
+                  Sign out
+                </a>
+              </>
+            )}
           </div>
         </header>
 

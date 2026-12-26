@@ -19,10 +19,25 @@ import {
 } from '@school-erp/design-system';
 
 const STORAGE_KEY = 'oakridge_school_erp_state_v1';
+const AUTH_STORAGE_KEY = 'oakridge_school_erp_auth_v1';
+
+export interface AuthUserSession {
+  name: string;
+  email: string;
+  username: string;
+  role: 'student' | 'parent' | 'teacher' | 'super_admin';
+  idCode: string;
+  extraOption: string;
+  photo: string | null;
+}
 
 interface SchoolErpContextValue {
   state: SchoolErpState;
+  hydrated: boolean;
   activeRole: 'student' | 'parent' | 'teacher' | 'super_admin';
+  authUser: AuthUserSession | null;
+  signInUser: (user: AuthUserSession) => void;
+  signOutUser: () => void;
   setActiveRole: (role: 'student' | 'parent' | 'teacher' | 'super_admin') => void;
   setActiveStudentId: (id: string) => void;
   markAttendanceBatch: (
@@ -72,6 +87,7 @@ function todayIso(): string {
 export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<SchoolErpState>(INITIAL_SCHOOL_ERP_STATE);
   const [activeRole, setActiveRole] = useState<'student' | 'parent' | 'teacher' | 'super_admin'>('student');
+  const [authUser, setAuthUser] = useState<AuthUserSession | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -81,6 +97,14 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(saved) as SchoolErpState;
         if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.attendance)) {
           setState(parsed);
+        }
+      }
+      const savedAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
+      if (savedAuth) {
+        const parsedAuth = JSON.parse(savedAuth) as AuthUserSession;
+        if (parsedAuth && parsedAuth.role) {
+          setAuthUser(parsedAuth);
+          setActiveRole(parsedAuth.role);
         }
       }
     } catch {
@@ -98,6 +122,25 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
       // Ignore quota errors in restricted browsers.
     }
   }, [state, hydrated]);
+
+  const signInUser = useCallback((user: AuthUserSession) => {
+    setAuthUser(user);
+    setActiveRole(user.role);
+    try {
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const signOutUser = useCallback(() => {
+    setAuthUser(null);
+    try {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const appendAudit = (
     prev: SchoolErpState,
@@ -391,7 +434,11 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
     <SchoolErpContext.Provider
       value={{
         state,
+        hydrated,
         activeRole,
+        authUser,
+        signInUser,
+        signOutUser,
         setActiveRole,
         setActiveStudentId,
         markAttendanceBatch,
