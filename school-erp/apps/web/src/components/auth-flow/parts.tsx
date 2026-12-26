@@ -3,10 +3,8 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AbstractLogoMark } from '../ds/AbstractLogoMark';
-import { Check, X } from './signup-flow-icons';
 import { spring } from './lib/tokens';
-import { ROLE_CONFIGS, ROLE_ORDER } from './data';
-import type { FieldId, Mode, SignupFlow } from './useSignupFlow';
+import type { AdminSubRole, FieldId, ParentSubRole, PortalAuthFlow, PortalMode } from './useSignupFlow';
 
 const swap = {
   initial: { opacity: 0, y: 10 },
@@ -27,28 +25,67 @@ export function Logo() {
   );
 }
 
-export function RoleSelector({ flow, scope }: { flow: SignupFlow; scope: 'login' | 'signup' }) {
+export function ModeSwitch({ flow }: { flow: PortalAuthFlow }) {
+  const opts: { id: PortalMode; label: string }[] = [
+    { id: 'parent', label: 'Parent / Teacher' },
+    { id: 'admin', label: 'Admin / Super Admin' },
+  ];
   return (
-    <div className="su-roles" role="group" aria-label="Select ERP role">
-      {ROLE_ORDER.map((r) => {
-        const active = flow.role === r;
-        const cfg = ROLE_CONFIGS[r];
+    <div className="su-switch" role="tablist" aria-label="Portal login mode">
+      <motion.span
+        className="su-switch__pill"
+        initial={false}
+        animate={{ x: flow.mode === 'parent' ? 0 : '100%' }}
+        transition={spring.snappy}
+      />
+      {opts.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="tab"
+          aria-selected={flow.mode === o.id}
+          className="su-switch__opt"
+          style={{ color: flow.mode === o.id ? 'var(--ink)' : 'var(--ink-3)' }}
+          onClick={() => flow.toggleMode(o.id)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ParentRoleSwitch({ flow }: { flow: PortalAuthFlow }) {
+  const opts: { id: ParentSubRole; label: string }[] = [
+    { id: 'parent', label: 'Parent' },
+    { id: 'teacher', label: 'Teacher' },
+  ];
+  return (
+    <div
+      className="relative grid grid-cols-2 rounded-full bg-[#F4F5FB] p-1"
+      style={{ boxShadow: 'inset 0 0 0 1px rgba(24,24,36,0.06)' }}
+      role="group"
+      aria-label="Select Parent or Teacher"
+    >
+      {opts.map((o) => {
+        const active = flow.parentRole === o.id;
         return (
           <button
-            key={r}
+            key={o.id}
             type="button"
-            className="su-role-btn"
-            data-active={active ? '' : undefined}
-            onClick={() => flow.switchRole(r)}
+            onClick={() => flow.switchParentRole(o.id)}
+            className={`relative z-10 h-8 rounded-full text-[12px] font-bold transition-colors cursor-pointer ${
+              active ? 'text-white' : 'text-[#475569] hover:text-[#181824]'
+            }`}
           >
             {active && (
               <motion.span
-                layoutId={`role-pill-${scope}`}
+                layoutId="parent-subrole-pill"
                 className="su-role-pill"
                 transition={spring.snappy}
               />
             )}
-            {cfg.shortLabel}
+            {o.label}
           </button>
         );
       })}
@@ -56,56 +93,41 @@ export function RoleSelector({ flow, scope }: { flow: SignupFlow; scope: 'login'
   );
 }
 
-export function RoleOptionChips({ flow }: { flow: SignupFlow }) {
-  const cfg = ROLE_CONFIGS[flow.role];
+export function AdminRoleSwitch({ flow }: { flow: PortalAuthFlow }) {
+  const opts: { id: AdminSubRole; label: string }[] = [
+    { id: 'admin', label: 'Admin' },
+    { id: 'super_admin', label: 'Super Admin' },
+  ];
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={flow.role}
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-1.5"
-      >
-        <div className="su-label">{cfg.extraLabel}</div>
-        <div className="su-chip-row">
-          {cfg.extraOptions.map((opt) => {
-            const active = flow.extraOption === opt;
-            return (
-              <button
-                key={opt}
-                type="button"
-                className="su-chip"
-                data-active={active ? '' : undefined}
-                onClick={() => flow.setExtraOption(opt)}
-              >
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
-
-export function RollText({ text, className, style }: { text: string; className?: string; style?: CSSProperties }) {
-  return (
-    <span className={`relative block overflow-hidden ${className ?? ''}`} style={style}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={text}
-          className="block whitespace-nowrap"
-          initial={{ y: '90%', opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: '-90%', opacity: 0, transition: { duration: 0.18, delay: 0 } }}
-          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {text}
-        </motion.span>
-      </AnimatePresence>
-    </span>
+    <div
+      className="relative grid grid-cols-2 rounded-full bg-[#F4F5FB] p-1"
+      style={{ boxShadow: 'inset 0 0 0 1px rgba(24,24,36,0.06)' }}
+      role="group"
+      aria-label="Select Admin level"
+    >
+      {opts.map((o) => {
+        const active = flow.adminRole === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => flow.switchAdminRole(o.id)}
+            className={`relative z-10 h-8 rounded-full text-[12px] font-bold transition-colors cursor-pointer ${
+              active ? 'text-white' : 'text-[#475569] hover:text-[#181824]'
+            }`}
+          >
+            {active && (
+              <motion.span
+                layoutId="admin-subrole-pill"
+                className="su-role-pill"
+                transition={spring.snappy}
+              />
+            )}
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -153,36 +175,6 @@ export function DrawCheck({
   );
 }
 
-export function ModeSwitch({ flow }: { flow: SignupFlow }) {
-  const opts: { id: Mode; label: string }[] = [
-    { id: 'login', label: 'Log in' },
-    { id: 'signup', label: 'Sign up' },
-  ];
-  return (
-    <div className="su-switch" role="tablist" aria-label="Log in or sign up">
-      <motion.span
-        className="su-switch__pill"
-        initial={false}
-        animate={{ x: flow.mode === 'login' ? 0 : '100%' }}
-        transition={spring.snappy}
-      />
-      {opts.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          role="tab"
-          aria-selected={flow.mode === o.id}
-          className="su-switch__opt"
-          style={{ color: flow.mode === o.id ? 'var(--ink)' : 'var(--ink-3)' }}
-          onClick={() => flow.handle.toggle(o.id)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function Field({
   flow,
   id,
@@ -190,24 +182,22 @@ export function Field({
   value,
   type = 'text',
   secret,
-  prefix,
   right,
   autoComplete,
   error,
 }: {
-  flow: SignupFlow;
+  flow: PortalAuthFlow;
   id: FieldId;
   label: string;
   value: string;
   type?: string;
   secret?: boolean;
-  prefix?: string;
   right?: ReactNode;
   autoComplete?: string;
   error?: string;
 }) {
   const focused = flow.focus === id && !flow.finale;
-  const up = focused || value.length > 0 || !!prefix;
+  const up = focused || value.length > 0;
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div
@@ -238,7 +228,6 @@ export function Field({
         </AnimatePresence>
       </motion.label>
       <div className="su-field__line" style={{ opacity: up ? 1 : 0 }}>
-        {prefix && <span className="su-field__prefix">{prefix}</span>}
         <span className="relative flex min-w-0 flex-1 items-center">
           <input
             ref={inputRef}
@@ -252,7 +241,7 @@ export function Field({
             onFocus={() => flow.setFocus(id)}
             onBlur={() => flow.focus === id && flow.setFocus(null)}
             onChange={(e) => flow.setValue(id, e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && flow.handle.next()}
+            onKeyDown={(e) => e.key === 'Enter' && flow.next()}
           />
           <span
             aria-hidden
@@ -312,193 +301,7 @@ export function PrimaryButton({
   );
 }
 
-export function Stepper({ index, labels }: { index: number; labels: string[] }) {
-  return (
-    <div
-      className="grid gap-2.5"
-      style={{ gridTemplateColumns: `repeat(${labels.length}, 1fr)` }}
-      aria-label={`Step ${Math.min(index + 1, labels.length)} of ${labels.length}`}
-    >
-      {labels.map((label, i) => {
-        const done = i < index;
-        const active = i === index;
-        return (
-          <div key={label} className="flex flex-col gap-1.5">
-            <div className="su-step__track">
-              <motion.span
-                className="su-step__fill"
-                initial={false}
-                animate={{ scaleX: done ? 1 : active ? 0.55 : 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <AnimatePresence initial={false}>
-                {done && (
-                  <motion.span
-                    key="ok"
-                    className="su-step__ok"
-                    initial={{ width: 0, scale: 0 }}
-                    animate={{ width: 16, scale: 1 }}
-                    exit={{ width: 0, scale: 0 }}
-                    transition={spring.bouncy}
-                  >
-                    <Check size={10} strokeWidth={3.5} color="#fff" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-              <span
-                className="text-[11.5px] font-semibold"
-                style={{ color: done || active ? 'var(--ink)' : 'var(--ink-3)' }}
-              >
-                {label}
-              </span>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-export function UsernameField({ flow }: { flow: SignupFlow }) {
-  const s = flow.uStatus;
-  return (
-    <Field
-      flow={flow}
-      id="username"
-      label="Portal handle"
-      value={flow.username}
-      prefix="@"
-      autoComplete="username"
-      error={flow.errors.username}
-      right={
-        <AnimatePresence mode="popLayout" initial={false}>
-          {s === 'checking' && (
-            <motion.span key="c" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>
-              <Spinner size={16} color="var(--accent)" />
-            </motion.span>
-          )}
-          {s === 'available' && (
-            <motion.span key="a" className="su-badge su-badge--ok" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={spring.bouncy}>
-              <DrawCheck size={13} color="#fff" width={3.4} />
-            </motion.span>
-          )}
-          {(s === 'taken' || s === 'invalid') && (
-            <motion.span key="t" className="su-badge su-badge--bad" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={spring.bouncy}>
-              <X size={12} strokeWidth={3.2} />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      }
-    />
-  );
-}
-
-export function UsernameStatus({ flow }: { flow: SignupFlow }) {
-  const s = flow.uStatus;
-  const msg =
-    s === 'checking'
-      ? { k: 'c', text: 'Checking availability…', tone: 'var(--ink-3)' }
-      : s === 'available'
-        ? { k: 'a', text: `@${flow.username} is available`, tone: 'var(--good-ink)' }
-        : s === 'taken'
-          ? { k: 't', text: 'Already in use — try:', tone: 'var(--bad)' }
-          : s === 'invalid'
-            ? { k: 'i', text: 'Use 3–20 letters, numbers, . or _', tone: 'var(--bad)' }
-            : null;
-  return (
-    <div className="flex min-h-[20px] flex-wrap items-center gap-1.5 text-[12px]">
-      <AnimatePresence mode="popLayout" initial={false}>
-        {msg && (
-          <motion.span
-            key={msg.k}
-            className="font-medium"
-            style={{ color: msg.tone }}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
-          >
-            {msg.text}
-          </motion.span>
-        )}
-      </AnimatePresence>
-      {s === 'taken' &&
-        flow.suggestions.map((u) => (
-          <button
-            key={u}
-            type="button"
-            onClick={() => flow.handle.pickSuggestion(u)}
-            className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[11.5px] font-bold text-[#3730A3] hover:bg-[#E0E7FF]"
-          >
-            @{u}
-          </button>
-        ))}
-    </div>
-  );
-}
-
-export function OtpBoxes({ flow }: { flow: SignupFlow }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const focused = flow.focus === 'code' && !flow.finale;
-  const active = Math.min(flow.code.length, 5);
-  return (
-    <div
-      data-part="otp"
-      data-wrong={flow.codeStatus === 'wrong' ? '' : undefined}
-      className="relative flex justify-between gap-2"
-      onPointerDown={() => {
-        flow.setFocus('code');
-        requestAnimationFrame(() => inputRef.current?.focus());
-      }}
-    >
-      <input
-        ref={inputRef}
-        type="text"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        aria-label="6-digit verification code"
-        value={flow.code}
-        onFocus={() => flow.setFocus('code')}
-        onBlur={() => flow.focus === 'code' && flow.setFocus(null)}
-        onChange={(e) => flow.setValue('code', e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && flow.handle.next()}
-        className="su-sr"
-      />
-      {Array.from({ length: 6 }, (_, i) => {
-        const ch = flow.code[i];
-        const isActive = focused && i === active;
-        return (
-          <div
-            key={i}
-            data-otp-box
-            data-filled={ch ? '' : undefined}
-            data-active={isActive ? '' : undefined}
-            className="su-otp su-display"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {ch ? (
-                <motion.span
-                  key={ch}
-                  initial={{ y: 10, opacity: 0, scale: 0.7 }}
-                  animate={{ y: 0, opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.7 }}
-                  transition={spring.snappy}
-                >
-                  {ch}
-                </motion.span>
-              ) : isActive ? (
-                <span className="su-caret su-caret--otp" />
-              ) : null}
-            </AnimatePresence>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-export function MailToast({ flow, code }: { flow: SignupFlow; code: string }) {
+export function MailToast({ flow, code }: { flow: PortalAuthFlow; code: string }) {
   return (
     <AnimatePresence>
       {flow.toast && (
@@ -511,11 +314,7 @@ export function MailToast({ flow, code }: { flow: SignupFlow; code: string }) {
           exit={{ opacity: 0, y: -16, scale: 0.96 }}
           transition={spring.smooth}
           onClick={() => {
-            if (flow.otpRef.current) {
-              flow.otpRef.current.paste(code);
-            } else {
-              flow.setValue('code', code);
-            }
+            flow.otpRef.current?.paste(code);
             flow.setToast(false);
           }}
         >
@@ -524,11 +323,11 @@ export function MailToast({ flow, code }: { flow: SignupFlow; code: string }) {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between text-[12px] font-bold text-[#181824]">
-              <span>Oakridge Verification</span>
+              <span>Password Reset OTP</span>
               <span className="text-[11px] font-medium text-[#64748B]">now</span>
             </div>
             <div className="truncate text-[12.5px] text-[#475569]">
-              Your code is <b className="font-extrabold text-[#4F46E5]">{code}</b> (click to autofill)
+              Code <b className="font-extrabold text-[#4F46E5]">{code}</b> (click to autofill)
             </div>
           </div>
         </motion.div>

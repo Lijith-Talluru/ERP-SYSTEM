@@ -11,10 +11,12 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
+  Download,
   FileText,
   Home,
   MessageSquarePlus,
   PhoneCall,
+  Printer,
   Search,
   Sparkles,
   User,
@@ -32,6 +34,7 @@ import {
 } from '@school-erp/design-system';
 import { useSchoolErp } from '@/lib/SchoolErpContext';
 import { AbstractLogoMark } from '../ds/AbstractLogoMark';
+import { LeaveDecisionPopup } from '../ds/LeaveDecisionPopup';
 import { OutlineNumber } from '../ds/OutlineNumber';
 import { StatusBadge } from '../ds/StatusBadge';
 import { StudentAvatar } from '../ds/StudentAvatar';
@@ -39,7 +42,7 @@ import { StudentIdCardModal } from '../ds/StudentIdCardModal';
 import { SubjectEmblem } from '../ds/SubjectEmblem';
 import { StudentAnalyticsView } from './StudentAnalyticsView';
 
-type StudentSection = 'home' | 'results' | 'analytics' | 'leave';
+type StudentSection = 'home' | 'results' | 'analytics' | 'schedule' | 'leave';
 type FilterMode = 'all' | 'strong' | 'watch' | 'attention';
 
 export function StudentWebHome({
@@ -51,8 +54,11 @@ export function StudentWebHome({
 }) {
   const {
     state,
+    homeworkList,
     activeRole,
+    authUser,
     setActiveRole,
+    setActiveStudentId,
     signOutUser,
     submitLeaveRequest,
     raiseConcern,
@@ -71,6 +77,7 @@ export function StudentWebHome({
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [inspectedSubject, setInspectedSubject] = useState<SubjectInfo | null>(null);
   const [showIdCard, setShowIdCard] = useState(false);
+  const [showReportCard, setShowReportCard] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [showConcernModal, setShowConcernModal] = useState(false);
 
@@ -108,12 +115,36 @@ export function StudentWebHome({
   }, []);
 
   const student = state.students.find((s) => s.id === state.activeStudentId) ?? state.students[0];
+  const parentChildren = (() => {
+    if (!isParentView) return [];
+    const byAuthEmail = authUser?.email
+      ? state.students.filter((s) => s.parentEmail.toLowerCase() === authUser.email.toLowerCase())
+      : [];
+    if (byAuthEmail.length > 0) return byAuthEmail;
+    const byStudentParentEmail = state.students.filter(
+      (s) => s.parentEmail.toLowerCase() === student.parentEmail.toLowerCase()
+    );
+    if (byStudentParentEmail.length > 1) return byStudentParentEmail;
+    const mehtaKids = state.students.filter(
+      (s) => s.parentEmail.toLowerCase() === 'parent.mehta@oakridgeschool.edu'
+    );
+    return mehtaKids.length > 0 ? mehtaKids : [student];
+  })();
   const [profileForm, setProfileForm] = useState({
     phone: student.phone,
     email: student.email,
     parentPhone: student.parentPhone,
     address: student.address,
   });
+
+  useEffect(() => {
+    setProfileForm({
+      phone: student.phone,
+      email: student.email,
+      parentPhone: student.parentPhone,
+      address: student.address,
+    });
+  }, [student.id, student.phone, student.email, student.parentPhone, student.address]);
 
   const liveAttendance = isEmpty ? [] : state.attendance;
   const liveResults = isEmpty ? [] : state.testResults;
@@ -450,6 +481,7 @@ export function StudentWebHome({
         </header>
 
         {/* Live Feedback Banners */}
+        <LeaveDecisionPopup />
         {(leaveNotice || concernNotice) && (
           <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -610,6 +642,40 @@ export function StudentWebHome({
                     <StudentAvatar size={84} />
                   </button>
                   <div className="min-w-0">
+                    {isParentView && parentChildren.length > 1 && (
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+                          My Children:
+                        </span>
+                        {parentChildren.map((child) => {
+                          const active = child.id === student.id;
+                          return (
+                            <button
+                              key={child.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveStudentId(child.id);
+                                setInspectedSubject(null);
+                              }}
+                              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                                active
+                                  ? 'bg-[#181824] text-white shadow-sm'
+                                  : 'bg-white/85 text-[#181824] border border-slate-200/80 hover:bg-white'
+                              }`}
+                            >
+                              <span>{child.name}</span>
+                              <span
+                                className={`text-[10px] font-bold ${
+                                  active ? 'text-indigo-200' : 'text-slate-500'
+                                }`}
+                              >
+                                {child.className} · {child.section}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     <p className="text-lg sm:text-2xl font-semibold tracking-tight text-slate-600">
                       Good {greetingPeriod},
                     </p>
@@ -878,7 +944,109 @@ export function StudentWebHome({
               </div>
             )}
 
-            {activeSection === 'results' && renderSubjectCardsGrid()}
+            {activeSection === 'results' && (
+              <div className="space-y-5">
+                <div className="aurora-glass-card p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#14132B]">
+                      Term Report Card · {student.name} ({student.rollNumber})
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      {student.className} · Section {student.section} · Overall Average {scoreSummary.averagePct}% (Grade {scoreSummary.grade})
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReportCard(true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#181824] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#3A2557] transition"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download Report Card (PDF)
+                  </button>
+                </div>
+                {renderSubjectCardsGrid()}
+              </div>
+            )}
+
+            {activeSection === 'schedule' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  {/* Weekly Timetable */}
+                  <section className="aurora-glass-card p-6 lg:col-span-7 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B] inline-flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-[#4F46E5]" /> Weekly Class Timetable
+                      </h2>
+                      <span className="rounded-full bg-[#EEF0FF] px-3 py-1 text-[11px] font-bold text-[#3730A3]">
+                        {student.className} · {student.section}
+                      </span>
+                    </div>
+                    <div className="space-y-2.5">
+                      {state.timetable.map((slot) => (
+                        <div key={slot.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 border border-white text-xs">
+                          <div>
+                            <div className="font-extrabold text-[#14132B]">
+                              {slot.day} · Period {slot.period} ({slot.time})
+                            </div>
+                            <div className="text-slate-500">
+                              {slot.subjectName} · {slot.teacherName}
+                            </div>
+                          </div>
+                          <span className="rounded-full bg-[#F4F5FB] px-3 py-1 font-bold text-[#181824]">
+                            {slot.room}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Upcoming Holidays & Exams */}
+                  <section className="aurora-glass-card p-6 lg:col-span-5 space-y-4">
+                    <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B] inline-flex items-center gap-2">
+                      <CalendarDays className="h-4 w-4 text-[#4F46E5]" /> Holidays &amp; School Calendar
+                    </h2>
+                    <div className="space-y-2.5">
+                      {state.holidays.map((h) => (
+                        <div key={h.id} className="flex items-center justify-between rounded-2xl bg-white/90 px-4 py-3 border border-white text-xs">
+                          <div>
+                            <div className="font-bold text-[#14132B]">{h.title}</div>
+                            <div className="text-[11px] text-slate-500">{h.date}</div>
+                          </div>
+                          <StatusBadge
+                            label={h.type.toUpperCase()}
+                            tone={h.type === 'exam' ? 'review' : h.type === 'holiday' ? 'eligible' : 'info'}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+
+                {/* Homework & Teacher Announcements */}
+                <section className="aurora-glass-card p-6 space-y-4">
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B] inline-flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-[#4F46E5]" /> Homework &amp; Class Announcements
+                  </h2>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {homeworkList
+                      .filter((hw) => hw.classKey === `${student.className} · ${student.section}`)
+                      .map((hw) => (
+                        <div key={hw.id} className="rounded-2xl bg-white/90 p-4 border border-white space-y-1.5 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[11px] font-bold text-[#3730A3]">
+                              {hw.subjectName}
+                            </span>
+                            <span className="text-[11px] font-semibold text-slate-400">Due {hw.dueDate}</span>
+                          </div>
+                          <div className="text-sm font-extrabold text-[#14132B]">{hw.title}</div>
+                          <p className="text-slate-600">{hw.description}</p>
+                          <div className="text-[11px] text-slate-400">Posted by {hw.postedBy} · {hw.postedAt}</div>
+                        </div>
+                      ))}
+                  </div>
+                </section>
+              </div>
+            )}
 
             {activeSection === 'analytics' && (
               <StudentAnalyticsView
@@ -1100,6 +1268,7 @@ export function StudentWebHome({
             [
               { id: 'home', label: 'Home', Icon: Home, active: activeSection === 'home' && !inspectedSubject },
               { id: 'results', label: 'Results', Icon: BookOpenCheck, active: activeSection === 'results' || Boolean(inspectedSubject) },
+              { id: 'schedule', label: 'Timetable', Icon: CalendarDays, active: activeSection === 'schedule' && !inspectedSubject },
               { id: 'analytics', label: 'Analytics', Icon: BarChart3, active: activeSection === 'analytics' && !inspectedSubject },
               { id: 'leave', label: 'Leave & Info', Icon: User, active: activeSection === 'leave' && !inspectedSubject },
             ] as const
@@ -1126,6 +1295,87 @@ export function StudentWebHome({
           ))}
         </nav>
       </div>
+
+      {/* Printable Term Report Card PDF Modal */}
+      {showReportCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs print:hidden" onClick={() => setShowReportCard(false)} />
+          <div className="relative z-10 w-full max-w-2xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+              <div className="flex items-center gap-3">
+                <AbstractLogoMark size={38} />
+                <div>
+                  <h2 className="text-lg font-black text-[#14132B]">{state.schoolName}</h2>
+                  <p className="text-xs font-semibold text-slate-500">
+                    Official Term Report Card · Academic Year {student.academicYear}
+                  </p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowReportCard(false)} className="text-slate-400 print:hidden">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-2xl bg-[#F4F5FB] p-4 text-xs">
+              <div>
+                <div className="text-slate-500">Student Name</div>
+                <div className="font-extrabold text-[#14132B]">{student.name}</div>
+              </div>
+              <div>
+                <div className="text-slate-500">Roll Number</div>
+                <div className="font-extrabold text-[#14132B]">{student.rollNumber}</div>
+              </div>
+              <div>
+                <div className="text-slate-500">Class &amp; Section</div>
+                <div className="font-extrabold text-[#14132B]">{student.className} · {student.section}</div>
+              </div>
+              <div>
+                <div className="text-slate-500">Overall Standing</div>
+                <div className="font-extrabold text-[#4F46E5]">{scoreSummary.averagePct}% · Grade {scoreSummary.grade}</div>
+              </div>
+            </div>
+
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 font-bold">Subject</th>
+                  <th className="py-2 font-bold">Attendance</th>
+                  <th className="py-2 font-bold">Marks</th>
+                  <th className="py-2 font-bold text-right">Grade</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {state.subjects.map((sub) => {
+                  const sa = computeAttendanceSummary(liveAttendance, student.id, sub.code);
+                  const ss = computeScoreAverage(liveResults, student.id, sub.code);
+                  return (
+                    <tr key={sub.code}>
+                      <td className="py-2.5 font-bold text-[#14132B]">{sub.name}</td>
+                      <td className="py-2.5 text-slate-600">{sa.percentage}%</td>
+                      <td className="py-2.5 font-semibold text-[#14132B]">{ss.averagePct} / 100</td>
+                      <td className="py-2.5 text-right font-extrabold text-[#4F46E5]">
+                        {getLetterGrade(ss.averagePct)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+
+            <div className="flex items-center justify-between pt-2 print:hidden">
+              <span className="text-[11px] text-slate-500">Use &ldquo;Save as PDF&rdquo; in the print dialog to download.</span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-full bg-[#181824] px-5 py-2 text-xs font-bold text-white hover:bg-[#3A2557]"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Digital Student ID Card Pass Modal */}
       <StudentIdCardModal

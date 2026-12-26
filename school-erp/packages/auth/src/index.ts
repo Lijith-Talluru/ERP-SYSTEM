@@ -1,4 +1,4 @@
-export type AuthRole = 'student' | 'parent' | 'teacher' | 'super_admin';
+export type AuthRole = 'student' | 'parent' | 'teacher' | 'admin' | 'super_admin';
 export type AuthMode = 'signin' | 'signup' | 'forgot';
 
 export interface FieldValidationErrors {
@@ -76,6 +76,8 @@ export function getDestinationForRole(role: AuthRole): string {
     case 'parent':
       return '/student';
     case 'teacher':
+      return '/teacher';
+    case 'admin':
       return '/admin';
     case 'super_admin':
       return '/super-admin';

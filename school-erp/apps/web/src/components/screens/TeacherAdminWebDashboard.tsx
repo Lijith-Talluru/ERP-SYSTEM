@@ -12,6 +12,7 @@ import {
   MessageSquareText,
   PhoneCall,
   Plus,
+  Search,
   Send,
   Upload,
   UserCog,
@@ -28,7 +29,9 @@ import { useSchoolErp } from '@/lib/SchoolErpContext';
 import { AnimatedNumber } from '../ds/AnimatedNumber';
 import { CollapsibleShell, type NavItem } from '../ds/CollapsibleShell';
 import { SchoolVelocityChart } from '../ds/ErpCharts';
+import { getLeaveModifyRemainingMin, LeaveDecisionPopup } from '../ds/LeaveDecisionPopup';
 import { StatusBadge } from '../ds/StatusBadge';
+import { TeacherAssignmentPanel } from '../ds/TeacherAssignmentPanel';
 
 function MiniSparkline({ color = '#2F5BFF', empty = false }: { color?: string; empty?: boolean }) {
   const path = empty
@@ -44,6 +47,11 @@ function MiniSparkline({ color = '#2F5BFF', empty = false }: { color?: string; e
 export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: boolean }) {
   const {
     state,
+    resultPipeline,
+    teacherAssignments,
+    teacherAttendance,
+    setTeacherAttendanceStatus,
+    publishAllClassResults,
     markAttendanceBatch,
     addTestResultsBatch,
     submitLeaveRequest,
@@ -56,6 +64,8 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
 
   const [isEmpty, setIsEmpty] = useState(false);
   const [activeNav, setActiveNav] = useState('overview');
+  const [leaveFilter, setLeaveFilter] = useState<'all' | 'teacher' | 'student' | 'pending'>('all');
+  const [studentSearch, setStudentSearch] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
   // Attendance upload state
@@ -121,13 +131,18 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
 
   const maxBucket = Math.max(1, ...Object.values(gradeBuckets));
 
+  const pipelineEntries = Object.entries(resultPipeline);
+  const allClassesSubmitted = pipelineEntries.length > 0 && pipelineEntries.every(([, p]) => p.classTeacherSubmitted);
+  const allClassesPublished = pipelineEntries.length > 0 && pipelineEntries.every(([, p]) => p.adminPublished);
+
   const adminNav: NavItem[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
-    { id: 'attendance', label: 'Attendance Upload', icon: <CalendarCheck2 className="h-4 w-4" /> },
-    { id: 'results', label: 'Test Results Upload', icon: <BookOpenCheck className="h-4 w-4" /> },
-    { id: 'leaves', label: 'Leave Approval', icon: <CalendarDays className="h-4 w-4" />, badge: pendingLeaves > 0 ? String(pendingLeaves) : undefined },
+    { id: 'overview', label: 'Admin Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'teacher-attendance', label: 'Teacher Attendance', icon: <CalendarCheck2 className="h-4 w-4" />, badge: String(teacherAssignments.length) },
+    { id: 'results-publish', label: 'Publish Class Results', icon: <BookOpenCheck className="h-4 w-4" />, badge: allClassesPublished ? 'Live' : `${pipelineEntries.filter(([, p]) => p.classTeacherSubmitted).length}/${pipelineEntries.length}` },
+    { id: 'assign-teachers', label: 'Assign Teachers (1–10)', icon: <Users className="h-4 w-4" />, badge: '30' },
+    { id: 'leaves', label: 'Requests & Leaves', icon: <CalendarDays className="h-4 w-4" />, badge: pendingLeaves > 0 ? String(pendingLeaves) : undefined },
     { id: 'concerns', label: 'Parent Concerns', icon: <MessageSquareText className="h-4 w-4" />, badge: openConcerns > 0 ? String(openConcerns) : undefined },
-    { id: 'details', label: 'Personal Details', icon: <UserCog className="h-4 w-4" />, badge: String(state.students.length) },
+    { id: 'details', label: 'Student Global Search', icon: <Search className="h-4 w-4" />, badge: String(state.students.length) },
   ];
 
   const handleSaveAttendance = () => {
@@ -259,10 +274,10 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
 
   return (
     <CollapsibleShell
-      roleLabel="Admin / Teacher"
-      workspaceName={`${state.schoolName} · Student Management`}
-      userName="Mrs. Priya Nair"
-      userSubtitle="Class Coordinator · 10A"
+      roleLabel="Admin Portal"
+      workspaceName={`${state.schoolName} · Operations Admin`}
+      userName="Admin Desk"
+      userSubtitle="Operations & Approvals"
       navItems={adminNav}
       activeNavId={activeNav}
       onSelectNav={setActiveNav}
@@ -273,19 +288,19 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setActiveNav('attendance')}
-            className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#EAECEF] bg-white px-3 py-1.5 text-xs font-semibold text-[#09090B] hover:border-[#2F5BFF] transition"
+            onClick={() => setActiveNav('leaves')}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#EEF0FF] px-3 py-1.5 text-xs font-semibold text-[#3730A3] hover:bg-[#E0E7FF] transition"
           >
-            <CalendarCheck2 className="h-3.5 w-3.5 text-[#2F5BFF]" />
-            Mark Attendance
+            <CalendarDays className="h-3.5 w-3.5" />
+            Requests ({pendingLeaves})
           </button>
           <button
             type="button"
-            onClick={() => setActiveNav('results')}
+            onClick={() => setActiveNav('results-publish')}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#181824] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#3A2557] transition"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Upload Marks
+            <BookOpenCheck className="h-3.5 w-3.5" />
+            Publish Results
           </button>
         </div>
       }
@@ -296,12 +311,13 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
           <span>{toast}</span>
         </div>
       )}
+      <LeaveDecisionPopup />
 
       {/* Header */}
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#2F5BFF]">
-            Teacher &amp; Admin Operations
+            Admin Operations &amp; Approvals
           </span>
           <h1 className="mt-0.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#09090B]">
             {activeNav === 'overview'
@@ -664,18 +680,199 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
         </section>
       )}
 
-      {/* LEAVE APPROVAL & SELF LEAVE */}
+      {/* TEACHER ATTENDANCE (Priority over student attendance for Admin) */}
+      {activeNav === 'teacher-attendance' && (
+        <section className="swiss-card p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-[#09090B]">Daily Teacher Attendance</h2>
+              <p className="text-xs text-zinc-500">
+                Track &amp; mark attendance for all subject teachers. For individual student attendance, use Student Global Search.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => showToast('Saved daily teacher attendance register.')}
+              className="rounded-full bg-[#181824] px-4 py-2 text-xs font-bold text-white"
+            >
+              Save Teacher Attendance
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {teacherAssignments.map((t) => {
+              const cur = teacherAttendance[t.email] ?? 'present';
+              return (
+                <div
+                  key={t.email}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EAECEF] bg-[#FAFAFC] px-4 py-3.5"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[#181824]">{t.name}</span>
+                      <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[10.5px] font-bold text-[#3730A3]">
+                        {t.subjectName}
+                      </span>
+                      {t.classTeacherOf && (
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-700 border border-emerald-200">
+                          Class Teacher: {t.classTeacherOf}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 text-xs text-zinc-500">
+                      {t.email} · {t.assignedClasses.length} classes assigned
+                    </div>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {(['present', 'absent', 'late'] as AttendanceStatus[]).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => {
+                          setTeacherAttendanceStatus(t.email, st);
+                          showToast(`Marked ${t.name} as ${st}.`);
+                        }}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-bold capitalize transition ${
+                          cur === st
+                            ? st === 'present'
+                              ? 'bg-emerald-600 text-white'
+                              : st === 'absent'
+                                ? 'bg-rose-600 text-white'
+                                : 'bg-amber-500 text-white'
+                            : 'bg-white text-slate-600 border border-slate-200'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ASSIGN TEACHERS TO GRADES 1-10 (SECTIONS A, B, C) */}
+      {activeNav === 'assign-teachers' && <TeacherAssignmentPanel actorLabel="Admin" />}
+
+      {/* PUBLISH CLASS RESULTS (Admin Bulk Publish once all Class Teachers submit) */}
+      {activeNav === 'results-publish' && (
+        <section className="swiss-card p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-extrabold text-[#09090B]">
+                All-Class Results Publishing Gate
+              </h2>
+              <p className="text-xs text-zinc-500">
+                Subject Teachers submit to their Class Teacher → Class Teachers forward each class here → Admin publishes all classes at once.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!allClassesSubmitted || allClassesPublished}
+              onClick={() => {
+                publishAllClassResults('Admin');
+                showToast('Published verified results for ALL classes to Student & Parent portals!');
+              }}
+              className="rounded-full bg-[#181824] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#3A2557] disabled:opacity-40 transition"
+            >
+              {allClassesPublished
+                ? '✓ All Classes Published'
+                : allClassesSubmitted
+                  ? 'Publish Results for All Classes →'
+                  : 'Waiting for Class Teachers'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {pipelineEntries.map(([classKey, p]) => (
+              <div key={classKey} className="rounded-2xl border border-[#EAECEF] bg-[#FAFAFC] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-extrabold text-[#181824]">{classKey}</div>
+                  <StatusBadge
+                    label={
+                      p.adminPublished
+                        ? 'Published'
+                        : p.classTeacherSubmitted
+                          ? 'Ready for Admin'
+                          : 'Pending Class Teacher'
+                    }
+                    tone={p.adminPublished || p.classTeacherSubmitted ? 'eligible' : 'review'}
+                  />
+                </div>
+                <div className="text-xs text-zinc-600">
+                  Subjects submitted by Subject Teachers: <b>{p.subjectsSubmitted.length} / {state.subjects.length}</b>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {state.subjects.map((sub) => {
+                    const ok = p.subjectsSubmitted.includes(sub.code);
+                    return (
+                      <span
+                        key={sub.code}
+                        className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
+                          ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}
+                      >
+                        {sub.name} {ok ? '✓' : '…'}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* LEAVE APPROVAL & REQUESTS */}
       {activeNav === 'leaves' && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <section className="swiss-card p-6 xl:col-span-8 space-y-4">
-            <h2 className="text-sm font-bold text-[#09090B]">Leave Requests Queue</h2>
+        <div className="space-y-6">
+          <section className="swiss-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-[#09090B]">All Leave Requests (Teachers &amp; Students)</h2>
+                <p className="text-xs text-zinc-500">Approve or reject any leave request regardless of who applied</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-[#F4F5FB] p-1">
+                {(
+                  [
+                    ['all', 'All'],
+                    ['teacher', 'Teachers'],
+                    ['student', 'Students'],
+                    ['pending', `Pending (${pendingLeaves})`],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setLeaveFilter(key)}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                      leaveFilter === key ? 'bg-[#181824] text-white' : 'text-slate-600 hover:text-[#181824]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="space-y-3">
-              {state.leaveRequests.map((lv) => (
+              {state.leaveRequests
+                .filter((lv) => {
+                  if (leaveFilter === 'teacher') return lv.requesterRole === 'teacher';
+                  if (leaveFilter === 'student') return lv.requesterRole === 'student';
+                  if (leaveFilter === 'pending') return lv.status === 'pending';
+                  return true;
+                })
+                .map((lv) => (
                 <div key={lv.id} className="rounded-2xl border border-[#EAECEF] bg-[#FAFAFC] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-[#09090B]">{lv.requesterName}</span>
-                      <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-zinc-500 border border-[#EAECEF]">
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase border ${
+                        lv.requesterRole === 'teacher'
+                          ? 'bg-[#EEF0FF] text-[#3730A3] border-indigo-200'
+                          : 'bg-white text-zinc-500 border-[#EAECEF]'
+                      }`}>
                         {lv.requesterRole}
                       </span>
                     </div>
@@ -685,13 +882,13 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
                     <p className="mt-1 text-xs text-zinc-500">{lv.reason}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {lv.status === 'pending' && lv.requesterRole === 'student' ? (
+                    {lv.status === 'pending' ? (
                       <>
                         <button
                           type="button"
                           onClick={() => {
-                            reviewLeaveRequest(lv.id, 'approved', 'Mrs. Priya Nair');
-                            showToast(`Approved leave for ${lv.requesterName}.`);
+                            reviewLeaveRequest(lv.id, 'approved', 'Admin');
+                            showToast(`Approved ${lv.requesterRole} leave for ${lv.requesterName}.`);
                           }}
                           className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
                         >
@@ -700,8 +897,8 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
                         <button
                           type="button"
                           onClick={() => {
-                            reviewLeaveRequest(lv.id, 'rejected', 'Mrs. Priya Nair');
-                            showToast(`Rejected leave for ${lv.requesterName}.`);
+                            reviewLeaveRequest(lv.id, 'rejected', 'Admin');
+                            showToast(`Rejected ${lv.requesterRole} leave for ${lv.requesterName}.`);
                           }}
                           className="rounded-full bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-700 border border-rose-200 hover:bg-rose-100"
                         >
@@ -709,10 +906,25 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
                         </button>
                       </>
                     ) : (
-                      <StatusBadge
-                        label={lv.status.charAt(0).toUpperCase() + lv.status.slice(1)}
-                        tone={lv.status === 'approved' ? 'eligible' : lv.status === 'rejected' ? 'ineligible' : 'review'}
-                      />
+                      <>
+                        <StatusBadge
+                          label={lv.status.charAt(0).toUpperCase() + lv.status.slice(1)}
+                          tone={lv.status === 'approved' ? 'eligible' : lv.status === 'rejected' ? 'ineligible' : 'review'}
+                        />
+                        {getLeaveModifyRemainingMin(lv.reviewedAt) > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = lv.status === 'approved' ? 'rejected' : 'approved';
+                              reviewLeaveRequest(lv.id, next, 'Admin');
+                              showToast(`Modified ${lv.requesterName} leave to ${next}.`);
+                            }}
+                            className="rounded-full bg-[#EEF0FF] px-3 py-1 text-[11px] font-bold text-[#3730A3] hover:bg-[#E0E7FF] transition"
+                          >
+                            Modify ({getLeaveModifyRemainingMin(lv.reviewedAt)}m left)
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -720,27 +932,6 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
             </div>
           </section>
 
-          <form onSubmit={handleSelfLeave} className="swiss-card p-6 xl:col-span-4 space-y-4 h-fit">
-            <div>
-              <h2 className="text-sm font-bold text-[#09090B]">Self Leave Submission</h2>
-              <p className="text-xs text-zinc-500">Submit your own teacher leave to Super Admin</p>
-            </div>
-            <label className="block space-y-1 text-xs">
-              <span className="font-bold text-zinc-600">From Date</span>
-              <input type="date" value={selfFrom} onChange={(e) => setSelfFrom(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 font-semibold" />
-            </label>
-            <label className="block space-y-1 text-xs">
-              <span className="font-bold text-zinc-600">To Date</span>
-              <input type="date" value={selfTo} onChange={(e) => setSelfTo(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 font-semibold" />
-            </label>
-            <label className="block space-y-1 text-xs">
-              <span className="font-bold text-zinc-600">Reason</span>
-              <textarea rows={3} required value={selfReason} onChange={(e) => setSelfReason(e.target.value)} placeholder="Personal / medical reason..." className="w-full rounded-xl border border-slate-200 px-3 py-2" />
-            </label>
-            <button type="submit" className="w-full rounded-full bg-[#181824] py-2.5 text-xs font-bold text-white hover:bg-[#3A2557]">
-              Submit My Leave
-            </button>
-          </form>
         </div>
       )}
 
@@ -827,27 +1018,39 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
         </section>
       )}
 
-      {/* PERSONAL DETAILS MANAGEMENT */}
+      {/* GLOBAL STUDENT SEARCH & DETAILS */}
       {activeNav === 'details' && (
         <section className="swiss-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#EAECEF] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAECEF] px-6 py-4">
             <div>
-              <h2 className="text-sm font-bold text-[#09090B]">Student Personal Details Directory</h2>
-              <p className="text-xs text-zinc-500">Edit contact info used for notices &amp; automated AI calls</p>
+              <h2 className="text-sm font-bold text-[#09090B]">Global Student Search (Grades 1–10)</h2>
+              <p className="text-xs text-zinc-500">Search any particular student by name, roll number, or class to view attendance &amp; details</p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddStudent(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#181824] px-4 py-1.5 text-xs font-bold text-white"
-            >
-              <Users className="h-3.5 w-3.5" /> Add Student
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 rounded-full bg-[#F4F5FB] px-3.5 py-1.5 border border-slate-200 min-w-[240px]">
+                <Search className="h-3.5 w-3.5 text-slate-400" />
+                <input
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  placeholder="Search name, roll no, Grade 10..."
+                  className="w-full bg-transparent text-xs font-semibold text-[#181824] outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddStudent(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#181824] px-4 py-1.5 text-xs font-bold text-white"
+              >
+                <Users className="h-3.5 w-3.5" /> Add Student
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#FAFAFC] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="px-6 py-3">Student</th>
+                  <th className="px-4 py-3">Class &amp; Attendance</th>
                   <th className="px-4 py-3">Parent Name</th>
                   <th className="px-4 py-3">Student Phone</th>
                   <th className="px-4 py-3">Parent Phone</th>
@@ -855,13 +1058,30 @@ export function TeacherAdminWebDashboard({ embedded = false }: { embedded?: bool
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAECEF]">
-                {state.students.map((stu) => {
+                {state.students
+                  .filter((stu) => {
+                    const q = studentSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      stu.name.toLowerCase().includes(q) ||
+                      stu.rollNumber.toLowerCase().includes(q) ||
+                      `${stu.className} ${stu.section}`.toLowerCase().includes(q)
+                    );
+                  })
+                  .slice(0, 25)
+                  .map((stu) => {
                   const isEd = editingStuId === stu.id;
+                  const att = computeAttendanceSummary(state.attendance, stu.id);
+                  const sc = computeScoreAverage(state.testResults, stu.id);
                   return (
                     <tr key={stu.id} className="hover:bg-[#FAFAFC]">
                       <td className="px-6 py-3.5">
                         <div className="font-bold text-[#09090B]">{stu.name}</div>
                         <div className="font-mono text-[11px] text-zinc-400">{stu.rollNumber}</div>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs">
+                        <div className="font-bold text-[#181824]">{stu.className} · {stu.section}</div>
+                        <div className="text-[11px] text-slate-500">Att: {att.percentage}% · Avg: {sc.averagePct}%</div>
                       </td>
                       <td className="px-4 py-3.5 text-xs font-semibold text-zinc-700">{stu.parentName}</td>
                       <td className="px-4 py-3.5 text-xs">

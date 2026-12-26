@@ -37,6 +37,7 @@ export interface OtpTwofoldProps {
   ref?: Ref<OtpTwofoldHandle>;
   resendAfter?: number;
   autoFocus?: boolean;
+  continueLabel?: string;
   verify: (code: string) => Promise<VerifyResult>;
   resend: () => Promise<void>;
   onVerified?: (code: string) => void;
@@ -90,6 +91,7 @@ export function OtpTwofold({
   ref,
   resendAfter = 30,
   autoFocus = false,
+  continueLabel = 'Continue',
   verify,
   resend,
   onVerified,
@@ -792,7 +794,7 @@ export function OtpTwofold({
               tabIndex={done ? 0 : -1}
               onClick={() => (onContinue ? onContinue() : reset({ refocus: keyboardRef.current }))}
             >
-              Continue to photo
+              {continueLabel}
               <ArrowIcon />
             </button>
           </div>

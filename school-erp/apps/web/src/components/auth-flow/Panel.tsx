@@ -5,59 +5,41 @@ import { Sparkles } from './signup-flow-icons';
 import { BRAND, ERP_CARDS, FACULTY_CHIPS, PERSONA_BY_ROLE, ROLE_CONFIGS } from './data';
 import { CARD_H, CARD_W, CARD_Y, PANEL_H, PANEL_W, POST_H, POST_W } from './layout';
 import { ProfileCard } from './ProfileCard';
-import type { SignupFlow } from './useSignupFlow';
+import type { PortalAuthFlow } from './useSignupFlow';
 
 const CONFETTI = ['#181824', '#4F46E5', '#7C3AED', '#38BDF8', '#10B981', '#EEF0FF', '#FFFFFF'];
 
-export function Panel({ flow }: { flow: SignupFlow }) {
-  const login = flow.finale === 'login';
-  const persona = PERSONA_BY_ROLE[flow.role];
-  const roleCfg = ROLE_CONFIGS[flow.role];
-  const first = (login ? persona.name : flow.name).trim().split(/\s+/)[0] || 'there';
-  const handle = login ? persona.username : flow.username;
+export function Panel({ flow }: { flow: PortalAuthFlow }) {
+  const persona = PERSONA_BY_ROLE[flow.activeRole];
+  const roleCfg = ROLE_CONFIGS[flow.activeRole];
+  const parentCfg = ROLE_CONFIGS[flow.parentRole];
+  const adminCfg = ROLE_CONFIGS[flow.adminRole];
+  const first = persona.name.trim().split(/\s+/)[0] || 'there';
 
   return (
     <div data-part="panel" className="su-panel" aria-hidden={flow.finale ? undefined : true}>
       <span className="su-panel__glow" />
       <div className="su-panel__box" style={{ width: PANEL_W, marginLeft: -PANEL_W / 2, height: PANEL_H }}>
-        {/* ---- log in: role-aware Oakridge School ERP story ---- */}
+        {/* ---- Parent Portal Story (shown when mode === 'parent') ---- */}
         <div data-layer="login" className="absolute inset-0">
           <div data-rise className="su-glass-chip" style={{ position: 'absolute', left: 28, top: 28 }}>
-            <Sparkles size={13} strokeWidth={2.4} />
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={roleCfg.panelChip}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2 }}
-              >
-                {roleCfg.panelChip}
-              </motion.span>
-            </AnimatePresence>
+            <Sparkles size={13} strokeWidth={2.4} /> {parentCfg.panelChip}
           </div>
           <div className="absolute" style={{ left: 40, right: 40, bottom: 38 }}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.h2
-                key={flow.role}
-                data-rise
-                className="su-display text-[33px] leading-[39px] font-bold text-white"
-                style={{ letterSpacing: '-0.025em' }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {roleCfg.panelHeadline[0]}
-                <br />
-                {roleCfg.panelHeadline[1]}
-              </motion.h2>
-            </AnimatePresence>
+            <h2
+              data-rise
+              className="su-display text-[33px] leading-[39px] font-bold text-white"
+              style={{ letterSpacing: '-0.025em' }}
+            >
+              {parentCfg.panelHeadline[0]}
+              <br />
+              {parentCfg.panelHeadline[1]}
+            </h2>
             <div data-rise className="mt-4 flex items-center gap-3">
               <div className="flex">
                 {FACULTY_CHIPS.map((c, i) => (
                   <img
-                    key={c.handle}
+                    key={`${c.name}-${i}`}
                     src={c.photo}
                     alt=""
                     className="size-[30px] rounded-full object-cover"
@@ -70,7 +52,7 @@ export function Panel({ flow }: { flow: SignupFlow }) {
                 ))}
               </div>
               <span className="text-[13.5px] font-medium text-white/90">
-                Trusted by <b className="text-white">{BRAND.members}</b> students &amp; faculty
+                Trusted by <b className="text-white">{BRAND.members}</b> families &amp; faculty
               </span>
             </div>
             <div data-rise className="mt-5 flex gap-7 border-t border-white/15 pt-4">
@@ -84,19 +66,30 @@ export function Panel({ flow }: { flow: SignupFlow }) {
           </div>
         </div>
 
-        {/* ---- sign up: live School ID preview ---- */}
+        {/* ---- Admin / Super Admin Preview (shown when mode === 'admin') ---- */}
         <div data-layer="signup" className="absolute inset-0" style={{ opacity: 0 }}>
           <div
             className="su-glass-chip"
             style={{ position: 'absolute', left: '50%', top: 28, transform: 'translateX(-50%)' }}
           >
-            <span className="size-[7px] rounded-full bg-[#34D399] shadow-[0_0_0_3px_rgba(52,211,153,0.28)]" /> Live {roleCfg.shortLabel} ID preview
+            <span className="size-[7px] rounded-full bg-[#34D399] shadow-[0_0_0_3px_rgba(52,211,153,0.28)]" />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={adminCfg.panelChip}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+              >
+                {adminCfg.panelChip}
+              </motion.span>
+            </AnimatePresence>
           </div>
           <div
             className="absolute inset-x-0 text-center text-[13.5px] font-medium text-white/85"
             style={{ top: CARD_Y + CARD_H + 34 }}
           >
-            Your {roleCfg.shortLabel.toLowerCase()} portal card builds as you type.
+            {adminCfg.loginSubtitle}
           </div>
         </div>
 
@@ -108,12 +101,10 @@ export function Panel({ flow }: { flow: SignupFlow }) {
               className="su-display text-[36px] leading-[44px] font-bold text-white"
               style={{ letterSpacing: '-0.03em' }}
             >
-              {login ? `Welcome back, ${first}` : `Welcome to ${BRAND.name}, ${first}`}
+              Welcome back, {first}
             </h2>
             <p data-rise className="mt-1.5 text-[15px] font-medium text-white/85">
-              {login
-                ? `Opening your ${roleCfg.label} portal…`
-                : `Your ${roleCfg.label} account is ready · ${BRAND.domain}/@${handle}`}
+              Opening your {roleCfg.label} portal…
             </p>
           </div>
         </div>

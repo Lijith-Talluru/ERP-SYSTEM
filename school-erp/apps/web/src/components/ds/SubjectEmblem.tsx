@@ -25,6 +25,7 @@ const STYLE_MAP: Record<string, { bg: string; fg: string }> = {
   CS: { bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)', fg: '#059669' },
   SST: { bg: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)', fg: '#D97706' },
   HIN: { bg: 'linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%)', fg: '#DB2777' },
+  TEL: { bg: 'linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)', fg: '#0E7490' },
 };
 
 export function SubjectEmblem({ code, size = 'md' }: SubjectEmblemProps) {
@@ -42,6 +43,7 @@ export function SubjectEmblem({ code, size = 'md' }: SubjectEmblemProps) {
       case 'SST':
         return <Globe className={ic} />;
       case 'HIN':
+      case 'TEL':
         return <Languages className={ic} />;
       default:
         return <BookOpen className={ic} />;

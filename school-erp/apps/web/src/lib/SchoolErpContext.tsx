@@ -20,25 +20,101 @@ import {
 
 const STORAGE_KEY = 'oakridge_school_erp_state_v1';
 const AUTH_STORAGE_KEY = 'oakridge_school_erp_auth_v1';
+const META_STORAGE_KEY = 'oakridge_school_erp_meta_v1';
 
 export interface AuthUserSession {
   name: string;
   email: string;
   username: string;
-  role: 'student' | 'parent' | 'teacher' | 'super_admin';
+  role: 'student' | 'parent' | 'teacher' | 'admin' | 'super_admin';
   idCode: string;
   extraOption: string;
   photo: string | null;
 }
 
+export const ALL_STANDARDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+export const ALL_SECTIONS = ['A', 'B', 'C'] as const;
+export const ALL_CLASS_SECTIONS: string[] = ALL_STANDARDS.flatMap((std) =>
+  ALL_SECTIONS.map((sec) => `Grade ${std} · ${sec}`)
+);
+
+export const SUBJECT_LIST = [
+  { code: 'ENG', name: 'English' },
+  { code: 'TEL', name: 'Telugu' },
+  { code: 'HIN', name: 'Hindi' },
+  { code: 'MATH', name: 'Maths' },
+  { code: 'SST', name: 'Social' },
+  { code: 'SCI', name: 'Science' },
+] as const;
+
+export interface TeacherAssignment {
+  email: string;
+  name: string;
+  subjectCode: 'ENG' | 'TEL' | 'HIN' | 'MATH' | 'SST' | 'SCI';
+  subjectName: string;
+  assignedClasses: string[];
+  classTeacherOf: string | null;
+}
+
+export interface HomeworkItem {
+  id: string;
+  classKey: string;
+  subjectCode: string;
+  subjectName: string;
+  title: string;
+  description: string;
+  dueDate: string;
+  postedBy: string;
+  postedAt: string;
+}
+
+export interface ClassResultPipelineState {
+  subjectsSubmitted: string[];
+  classTeacherSubmitted: boolean;
+  adminPublished: boolean;
+}
+
+export interface LeaveDecisionNotification {
+  id: string;
+  requesterName: string;
+  requesterRole: 'student' | 'teacher';
+  status: LeaveStatus;
+  kind?: 'applied' | 'decision' | 'reminder';
+  reviewedBy: string;
+  fromDate: string;
+  toDate: string;
+  reviewedAt: number;
+}
+
 interface SchoolErpContextValue {
   state: SchoolErpState;
   hydrated: boolean;
-  activeRole: 'student' | 'parent' | 'teacher' | 'super_admin';
+  activeRole: 'student' | 'parent' | 'teacher' | 'admin' | 'super_admin';
   authUser: AuthUserSession | null;
+  lastLeaveDecision: LeaveDecisionNotification | null;
+  dismissLeaveDecision: () => void;
   signInUser: (user: AuthUserSession) => void;
   signOutUser: () => void;
-  setActiveRole: (role: 'student' | 'parent' | 'teacher' | 'super_admin') => void;
+  setActiveRole: (role: 'student' | 'parent' | 'teacher' | 'admin' | 'super_admin') => void;
+  resultPipeline: Record<string, ClassResultPipelineState>;
+  teacherAssignments: TeacherAssignment[];
+  homeworkList: HomeworkItem[];
+  addHomework: (input: Omit<HomeworkItem, 'id' | 'postedAt'>) => void;
+  updateTeacherAssignment: (
+    email: string,
+    patch: { assignedClasses?: string[]; classTeacherOf?: string | null },
+    actorName?: string
+  ) => void;
+  teacherAttendance: Record<string, AttendanceStatus>;
+  setTeacherAttendanceStatus: (email: string, status: AttendanceStatus) => void;
+  submitSubjectMarks: (
+    classKey: string,
+    subjectCode: string,
+    teacherName: string,
+    results: Array<Omit<TestResultRecord, 'id'>>
+  ) => void;
+  submitClassResultsToAdmin: (classKey: string, classTeacherName: string) => void;
+  publishAllClassResults: (adminName: string) => void;
   setActiveStudentId: (id: string) => void;
   markAttendanceBatch: (
     date: string,
@@ -84,10 +160,106 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+const INITIAL_TEACHER_ASSIGNMENTS: TeacherAssignment[] = [
+  {
+    email: 'english.teacher@oakridgeschool.edu',
+    name: 'Ms. Ananya Rao',
+    subjectCode: 'ENG',
+    subjectName: 'English',
+    assignedClasses: ['Grade 10 · A', 'Grade 9 · A', 'Grade 8 · A'],
+    classTeacherOf: 'Grade 10 · A',
+  },
+  {
+    email: 'telugu.teacher@oakridgeschool.edu',
+    name: 'Mrs. Lakshmi Devi',
+    subjectCode: 'TEL',
+    subjectName: 'Telugu',
+    assignedClasses: ['Grade 10 · A', 'Grade 10 · B'],
+    classTeacherOf: 'Grade 10 · B',
+  },
+  {
+    email: 'hindi.teacher@oakridgeschool.edu',
+    name: 'Mr. Vivek Sharma',
+    subjectCode: 'HIN',
+    subjectName: 'Hindi',
+    assignedClasses: ['Grade 10 · A', 'Grade 9 · B'],
+    classTeacherOf: null,
+  },
+  {
+    email: 'maths.teacher@oakridgeschool.edu',
+    name: 'Mrs. Priya Nair',
+    subjectCode: 'MATH',
+    subjectName: 'Mathematics',
+    assignedClasses: ['Grade 10 · A', 'Grade 10 · B', 'Grade 9 · A'],
+    classTeacherOf: null,
+  },
+  {
+    email: 'social.teacher@oakridgeschool.edu',
+    name: 'Mrs. Meera Joshi',
+    subjectCode: 'SST',
+    subjectName: 'Social Studies',
+    assignedClasses: ['Grade 10 · A', 'Grade 10 · B'],
+    classTeacherOf: null,
+  },
+  {
+    email: 'science.teacher@oakridgeschool.edu',
+    name: 'Mr. Rohan Kulkarni',
+    subjectCode: 'SCI',
+    subjectName: 'Science',
+    assignedClasses: ['Grade 10 · A', 'Grade 10 · C'],
+    classTeacherOf: null,
+  },
+];
+
+const INITIAL_PIPELINE: Record<string, ClassResultPipelineState> = {
+  'Grade 10 · A': {
+    subjectsSubmitted: ['ENG', 'TEL', 'MATH', 'SST', 'SCI'],
+    classTeacherSubmitted: false,
+    adminPublished: false,
+  },
+  'Grade 10 · B': {
+    subjectsSubmitted: ['ENG', 'TEL', 'HIN', 'MATH', 'SST', 'SCI'],
+    classTeacherSubmitted: true,
+    adminPublished: false,
+  },
+};
+
+const INITIAL_HOMEWORK: HomeworkItem[] = [
+  {
+    id: 'hw-1',
+    classKey: 'Grade 10 · A',
+    subjectCode: 'ENG',
+    subjectName: 'English',
+    title: 'Analytical Essay: Modern Prose',
+    description: 'Write a 400-word analytical response on Chapter 4 and submit in tomorrow’s class.',
+    dueDate: '2026-12-28',
+    postedBy: 'Ms. Ananya Rao',
+    postedAt: 'Today, 09:30 AM',
+  },
+  {
+    id: 'hw-2',
+    classKey: 'Grade 10 · A',
+    subjectCode: 'MATH',
+    subjectName: 'Maths',
+    title: 'Trigonometry Practice Sheet 3',
+    description: 'Complete Exercise 8.4 questions 1–10 in your Maths notebook.',
+    dueDate: '2026-12-29',
+    postedBy: 'Mrs. Priya Nair',
+    postedAt: 'Yesterday',
+  },
+];
+
 export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<SchoolErpState>(INITIAL_SCHOOL_ERP_STATE);
-  const [activeRole, setActiveRole] = useState<'student' | 'parent' | 'teacher' | 'super_admin'>('student');
+  const [activeRole, setActiveRole] = useState<'student' | 'parent' | 'teacher' | 'admin' | 'super_admin'>('parent');
   const [authUser, setAuthUser] = useState<AuthUserSession | null>(null);
+  const [lastLeaveDecision, setLastLeaveDecision] = useState<LeaveDecisionNotification | null>(null);
+  const [resultPipeline, setResultPipeline] = useState<Record<string, ClassResultPipelineState>>(INITIAL_PIPELINE);
+  const [teacherAssignments, setTeacherAssignments] = useState<TeacherAssignment[]>(INITIAL_TEACHER_ASSIGNMENTS);
+  const [homeworkList, setHomeworkList] = useState<HomeworkItem[]>(INITIAL_HOMEWORK);
+  const [teacherAttendance, setTeacherAttendance] = useState<Record<string, AttendanceStatus>>(() =>
+    Object.fromEntries(INITIAL_TEACHER_ASSIGNMENTS.map((t) => [t.email, 'present' as AttendanceStatus]))
+  );
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -107,6 +279,21 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
           setActiveRole(parsedAuth.role);
         }
       }
+      const savedMeta = window.localStorage.getItem(META_STORAGE_KEY);
+      if (savedMeta) {
+        const parsedMeta = JSON.parse(savedMeta) as {
+          resultPipeline?: Record<string, ClassResultPipelineState>;
+          teacherAssignments?: TeacherAssignment[];
+          homeworkList?: HomeworkItem[];
+        };
+        if (parsedMeta.resultPipeline) setResultPipeline(parsedMeta.resultPipeline);
+        if (Array.isArray(parsedMeta.teacherAssignments) && parsedMeta.teacherAssignments.length > 0) {
+          setTeacherAssignments(parsedMeta.teacherAssignments);
+        }
+        if (Array.isArray(parsedMeta.homeworkList)) {
+          setHomeworkList(parsedMeta.homeworkList);
+        }
+      }
     } catch {
       // Fallback to initial seed state if localStorage is unavailable or corrupt.
     } finally {
@@ -118,14 +305,26 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(
+        META_STORAGE_KEY,
+        JSON.stringify({ resultPipeline, teacherAssignments, homeworkList })
+      );
     } catch {
       // Ignore quota errors in restricted browsers.
     }
-  }, [state, hydrated]);
+  }, [state, resultPipeline, teacherAssignments, homeworkList, hydrated]);
 
   const signInUser = useCallback((user: AuthUserSession) => {
     setAuthUser(user);
     setActiveRole(user.role);
+    if (user.role === 'parent' && user.email) {
+      setState((prev) => {
+        const matchedChild = prev.students.find(
+          (s) => s.parentEmail.toLowerCase() === user.email.toLowerCase()
+        );
+        return matchedChild ? { ...prev, activeStudentId: matchedChild.id } : prev;
+      });
+    }
     try {
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
     } catch {
@@ -225,14 +424,145 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const addHomework = useCallback((input: Omit<HomeworkItem, 'id' | 'postedAt'>) => {
+    const item: HomeworkItem = {
+      ...input,
+      id: `hw-${Date.now()}`,
+      postedAt: `Today, ${nowTimeLabel()}`,
+    };
+    setHomeworkList((prev) => [item, ...prev]);
+    setState((prev) => ({
+      ...prev,
+      auditLog: appendAudit(
+        prev,
+        input.postedBy,
+        `Posted ${input.subjectName} homework for ${input.classKey}: ${input.title}`,
+        'Homework'
+      ),
+    }));
+  }, []);
+
+  const updateTeacherAssignment = useCallback(
+    (
+      email: string,
+      patch: { assignedClasses?: string[]; classTeacherOf?: string | null },
+      actorName = 'Admin'
+    ) => {
+      setTeacherAssignments((prev) =>
+        prev.map((t) =>
+          t.email.toLowerCase() === email.toLowerCase()
+            ? {
+                ...t,
+                assignedClasses: patch.assignedClasses ?? t.assignedClasses,
+                classTeacherOf:
+                  patch.classTeacherOf !== undefined ? patch.classTeacherOf : t.classTeacherOf,
+              }
+            : t
+        )
+      );
+      setState((prev) => ({
+        ...prev,
+        auditLog: appendAudit(
+          prev,
+          actorName,
+          `Updated class & section assignment for ${email}`,
+          'Teacher Assignment'
+        ),
+      }));
+    },
+    []
+  );
+
+  const setTeacherAttendanceStatus = useCallback((email: string, status: AttendanceStatus) => {
+    setTeacherAttendance((prev) => ({ ...prev, [email]: status }));
+  }, []);
+
+  const submitSubjectMarks = useCallback(
+    (
+      classKey: string,
+      subjectCode: string,
+      teacherName: string,
+      results: Array<Omit<TestResultRecord, 'id'>>
+    ) => {
+      addTestResultsBatch(
+        results.map((r) => ({ ...r, published: false })),
+        teacherName
+      );
+      setResultPipeline((prev) => {
+        const cur = prev[classKey] ?? {
+          subjectsSubmitted: [],
+          classTeacherSubmitted: false,
+          adminPublished: false,
+        };
+        const nextSubjects = cur.subjectsSubmitted.includes(subjectCode)
+          ? cur.subjectsSubmitted
+          : [...cur.subjectsSubmitted, subjectCode];
+        return {
+          ...prev,
+          [classKey]: {
+            ...cur,
+            subjectsSubmitted: nextSubjects,
+            adminPublished: false,
+          },
+        };
+      });
+    },
+    [addTestResultsBatch]
+  );
+
+  const submitClassResultsToAdmin = useCallback((classKey: string, classTeacherName: string) => {
+    setResultPipeline((prev) => {
+      const cur = prev[classKey] ?? {
+        subjectsSubmitted: [],
+        classTeacherSubmitted: false,
+        adminPublished: false,
+      };
+      return {
+        ...prev,
+        [classKey]: { ...cur, classTeacherSubmitted: true },
+      };
+    });
+    setState((prev) => ({
+      ...prev,
+      auditLog: appendAudit(
+        prev,
+        classTeacherName,
+        `Class teacher submitted consolidated results for ${classKey} to Admin`,
+        'Test Results'
+      ),
+    }));
+  }, []);
+
+  const publishAllClassResults = useCallback((adminName: string) => {
+    setResultPipeline((prev) => {
+      const next: Record<string, ClassResultPipelineState> = {};
+      for (const [k, val] of Object.entries(prev)) {
+        next[k] = { ...val, classTeacherSubmitted: true, adminPublished: true };
+      }
+      return next;
+    });
+    setState((prev) => ({
+      ...prev,
+      testResults: prev.testResults.map((r) => ({ ...r, published: true })),
+      auditLog: appendAudit(
+        prev,
+        adminName,
+        'Admin published verified results for ALL classes to Student/Parent portals',
+        'Test Results'
+      ),
+    }));
+  }, []);
+
   const submitLeaveRequest = useCallback(
     (input: Omit<LeaveRequestRecord, 'id' | 'status' | 'appliedOn'>) => {
+      const id = `lv-${Date.now()}`;
+      const now = Date.now();
       setState((prev) => ({
         ...prev,
         leaveRequests: [
           {
             ...input,
-            id: `lv-${Date.now()}`,
+            id,
             status: 'pending',
             appliedOn: todayIso(),
           },
@@ -245,18 +575,74 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
           'Leave'
         ),
       }));
+
+      // Immediate popup when anybody applies for leave
+      setLastLeaveDecision({
+        id,
+        requesterName: input.requesterName,
+        requesterRole: input.requesterRole,
+        status: 'pending',
+        kind: 'applied',
+        reviewedBy: 'Awaiting Admin Review',
+        fromDate: input.fromDate,
+        toDate: input.toDate,
+        reviewedAt: now,
+      });
+
+      // Scheduled reminder notification (simulating 4h-prior random-time reminder if still pending)
+      const randomDelayMs = 15000 + Math.floor(Math.random() * 12000);
+      window.setTimeout(() => {
+        setState((prev) => {
+          const stillPending = prev.leaveRequests.find((l) => l.id === id && l.status === 'pending');
+          if (stillPending) {
+            setLastLeaveDecision({
+              id,
+              requesterName: stillPending.requesterName,
+              requesterRole: stillPending.requesterRole,
+              status: 'pending',
+              kind: 'reminder',
+              reviewedBy: 'Reminder · 4 hrs before leave',
+              fromDate: stillPending.fromDate,
+              toDate: stillPending.toDate,
+              reviewedAt: Date.now(),
+            });
+          }
+          return prev;
+        });
+      }, randomDelayMs);
     },
     []
   );
 
+  const dismissLeaveDecision = useCallback(() => {
+    setLastLeaveDecision(null);
+  }, []);
+
   const reviewLeaveRequest = useCallback((id: string, status: LeaveStatus, reviewedBy: string) => {
-    setState((prev) => ({
-      ...prev,
-      leaveRequests: prev.leaveRequests.map((l) =>
-        l.id === id ? { ...l, status, reviewedBy } : l
-      ),
-      auditLog: appendAudit(prev, reviewedBy, `Marked leave request ${id} as ${status}`, 'Leave'),
-    }));
+    const now = Date.now();
+    setState((prev) => {
+      const target = prev.leaveRequests.find((l) => l.id === id);
+      if (target) {
+        setLastLeaveDecision({
+          id: target.id,
+          requesterName: target.requesterName,
+          requesterRole: target.requesterRole,
+          status,
+          kind: 'decision',
+          reviewedBy,
+          fromDate: target.fromDate,
+          toDate: target.toDate,
+          reviewedAt: now,
+        });
+      }
+      return {
+        ...prev,
+        leaveRequests: prev.leaveRequests.map((l) =>
+          l.id === id ? { ...l, status, reviewedBy, reviewedAt: now } : l
+        ),
+        auditLog: appendAudit(prev, reviewedBy, `Marked leave request ${id} as ${status}`, 'Leave'),
+      };
+    });
   }, []);
 
   const raiseConcern = useCallback(
@@ -437,9 +823,21 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
         hydrated,
         activeRole,
         authUser,
+        lastLeaveDecision,
+        dismissLeaveDecision,
         signInUser,
         signOutUser,
         setActiveRole,
+        resultPipeline,
+        teacherAssignments,
+        teacherAttendance,
+        setTeacherAttendanceStatus,
+        homeworkList,
+        addHomework,
+        updateTeacherAssignment,
+        submitSubjectMarks,
+        submitClassResultsToAdmin,
+        publishAllClassResults,
         setActiveStudentId,
         markAttendanceBatch,
         addTestResultsBatch,

@@ -35,15 +35,15 @@ const SUBJECTS = [
     summary: 'Literature, Grammar, Analytical Writing & Spoken Expression.',
   },
   {
-    id: 'sub-cs',
-    code: 'CS',
-    name: 'Computer Science',
-    monogram: 'CS',
-    accentHex: '#10B981',
-    teacherName: 'Mr. Karthik Menon',
-    room: 'CS Lab 3',
-    credits: 4,
-    summary: 'Python Programming, Logic Design, SQL Basics & Web Fundamentals.',
+    id: 'sub-tel',
+    code: 'TEL',
+    name: 'Telugu',
+    monogram: 'TE',
+    accentHex: '#0E7490',
+    teacherName: 'Mrs. Lakshmi Devi',
+    room: 'Room 108',
+    credits: 3,
+    summary: 'Telugu Sahityam, Vyakaranam, Poetry & Composition.',
   },
   {
     id: 'sub-sst',
@@ -69,7 +69,7 @@ const SUBJECTS = [
   },
 ];
 
-const STUDENTS = [
+const STUDENTS_BASE = [
   {
     id: 'stu-1',
     rollNumber: 'SCH-10A-001',
@@ -151,13 +151,31 @@ const STUDENTS = [
     academicYear: '2026–27',
     email: 'kabir.10a@oakridgeschool.edu',
     phone: '+91 98765 43214',
-    parentName: 'Nitin Mehta',
+    parentName: 'Rohan Mehta',
     parentPhone: '+91 98765 10005',
-    parentEmail: 'nitin.mehta@parent.mail',
+    parentEmail: 'parent.mehta@oakridgeschool.edu',
     bloodGroup: 'O-',
     dob: '17 Sep 2011',
     address: '15 Whitefield Main Rd, Bengaluru',
     house: 'Sapphire',
+    verified: true,
+  },
+  {
+    id: 'stu-mehta-2',
+    rollNumber: 'SCH-07B-001',
+    name: 'Ananya Mehta',
+    className: 'Grade 7',
+    section: 'B',
+    academicYear: '2026–27',
+    email: 'ananya.7b@oakridgeschool.edu',
+    phone: '+91 98765 43219',
+    parentName: 'Rohan Mehta',
+    parentPhone: '+91 98765 10005',
+    parentEmail: 'parent.mehta@oakridgeschool.edu',
+    bloodGroup: 'O+',
+    dob: '04 Nov 2014',
+    address: '15 Whitefield Main Rd, Bengaluru',
+    house: 'Emerald',
     verified: true,
   },
   {
@@ -179,6 +197,46 @@ const STUDENTS = [
     verified: true,
   },
 ];
+
+const EXTRA_STUDENTS = (() => {
+  const firstNames = ['Ananya', 'Vivaan', 'Saanvi', 'Aditya', 'Myra', 'Reyansh', 'Aadhya', 'Vihaan', 'Kiara', 'Arjun'];
+  const lastNames = ['Sharma', 'Reddy', 'Nair', 'Rao', 'Kulkarni', 'Patel'];
+  const houses = ['Sapphire', 'Emerald', 'Ruby', 'Topaz'] as const;
+  const extra: typeof STUDENTS_BASE = [];
+  let idx = 7;
+  for (let std = 1; std <= 10; std++) {
+    for (const sec of ['A', 'B', 'C']) {
+      if (std === 10 && (sec === 'A' || sec === 'B')) continue;
+      for (let k = 1; k <= 2; k++) {
+        const fn = firstNames[(std + k + sec.charCodeAt(0)) % firstNames.length];
+        const ln = lastNames[(std + k) % lastNames.length];
+        const padded = String(k).padStart(3, '0');
+        extra.push({
+          id: `stu-${idx}`,
+          rollNumber: `SCH-${std}${sec}-${padded}`,
+          name: `${fn} ${ln}`,
+          className: `Grade ${std}`,
+          section: sec,
+          academicYear: '2026–27',
+          email: `${fn.toLowerCase()}.${std}${sec.toLowerCase()}@oakridgeschool.edu`,
+          phone: `+91 98765 ${String(43210 + idx).padStart(5, '0')}`,
+          parentName: `Mr./Mrs. ${ln}`,
+          parentPhone: `+91 98765 ${String(10000 + idx).padStart(5, '0')}`,
+          parentEmail: `${ln.toLowerCase()}.parent${idx}@parent.mail`,
+          bloodGroup: 'O+',
+          dob: `12 Jun ${2021 - std}`,
+          address: `${10 + idx} Oakridge Enclave, Bengaluru`,
+          house: houses[idx % houses.length],
+          verified: true,
+        });
+        idx++;
+      }
+    }
+  }
+  return extra;
+})();
+
+const STUDENTS = [...STUDENTS_BASE, ...EXTRA_STUDENTS];
 
 // Deterministic realistic attendance records (Aarav ~90%, one subject ~71% so user sees amber/rose/green!)
 const DATES = [
@@ -236,15 +294,15 @@ function generateInitialAttendance(): AttendanceRecord[] {
         ['2026-12-21', 'SCI', 'present'],
         ['2026-12-20', 'ENG', 'present'],
         ['2026-12-21', 'ENG', 'late'],
-        ['2026-12-20', 'CS', 'present'],
-        ['2026-12-21', 'CS', 'present'],
+        ['2026-12-20', 'TEL', 'present'],
+        ['2026-12-21', 'TEL', 'present'],
         ['2026-12-20', 'SST', 'absent'],
         ['2026-12-21', 'SST', 'present'],
         ['2026-12-20', 'HIN', 'absent'],
         ['2026-12-21', 'HIN', 'present'],
         ['2026-12-22', 'MATH', 'present'],
         ['2026-12-22', 'SCI', 'present'],
-        ['2026-12-22', 'CS', 'present'],
+        ['2026-12-22', 'TEL', 'present'],
       ];
       for (const [date, code, status] of extra) {
         const sub = SUBJECTS.find((s) => s.code === code)!;
@@ -302,8 +360,8 @@ export const INITIAL_SCHOOL_ERP_STATE: SchoolErpState = {
       id: 'res-3',
       examName: 'Mid Term',
       examType: 'Mid Term',
-      subjectCode: 'CS',
-      subjectName: 'Computer Science',
+      subjectCode: 'TEL',
+      subjectName: 'Telugu',
       date: '2026-12-12',
       studentId: 'stu-1',
       marksObtained: 96,
@@ -410,6 +468,76 @@ export const INITIAL_SCHOOL_ERP_STATE: SchoolErpState = {
       remarks: 'Attend remedial math session on Friday.',
       published: true,
       teacherName: 'Mrs. Priya Nair',
+    },
+    {
+      id: 'res-11',
+      examName: 'Unit Test 2',
+      examType: 'Unit Test',
+      subjectCode: 'ENG',
+      subjectName: 'English',
+      date: '2026-12-14',
+      studentId: 'stu-5',
+      marksObtained: 78,
+      maxMarks: 100,
+      remarks: 'Good reading comprehension.',
+      published: true,
+      teacherName: 'Ms. Ananya Rao',
+    },
+    {
+      id: 'res-12',
+      examName: 'Unit Test 2',
+      examType: 'Unit Test',
+      subjectCode: 'SCI',
+      subjectName: 'Science',
+      date: '2026-12-11',
+      studentId: 'stu-5',
+      marksObtained: 81,
+      maxMarks: 100,
+      remarks: 'Good participation in lab.',
+      published: true,
+      teacherName: 'Mr. Rohan Kulkarni',
+    },
+    {
+      id: 'res-13',
+      examName: 'Unit Test 2',
+      examType: 'Unit Test',
+      subjectCode: 'MATH',
+      subjectName: 'Mathematics',
+      date: '2026-12-10',
+      studentId: 'stu-mehta-2',
+      marksObtained: 92,
+      maxMarks: 100,
+      remarks: 'Excellent fraction & ratio problem solving.',
+      published: true,
+      teacherName: 'Mrs. Priya Nair',
+    },
+    {
+      id: 'res-14',
+      examName: 'Unit Test 2',
+      examType: 'Unit Test',
+      subjectCode: 'ENG',
+      subjectName: 'English',
+      date: '2026-12-14',
+      studentId: 'stu-mehta-2',
+      marksObtained: 90,
+      maxMarks: 100,
+      remarks: 'Very expressive creative writing.',
+      published: true,
+      teacherName: 'Ms. Ananya Rao',
+    },
+    {
+      id: 'res-15',
+      examName: 'Unit Test 2',
+      examType: 'Unit Test',
+      subjectCode: 'SCI',
+      subjectName: 'Science',
+      date: '2026-12-11',
+      studentId: 'stu-mehta-2',
+      marksObtained: 87,
+      maxMarks: 100,
+      remarks: 'Neat diagrams and clear explanations.',
+      published: true,
+      teacherName: 'Mr. Rohan Kulkarni',
     },
   ],
   leaveRequests: [
@@ -546,7 +674,7 @@ export const INITIAL_SCHOOL_ERP_STATE: SchoolErpState = {
     { id: 'tt-1', day: 'Mon', period: 1, time: '08:30 – 09:15', className: 'Grade 10 · A', subjectCode: 'MATH', subjectName: 'Mathematics', teacherName: 'Mrs. Priya Nair', room: '204' },
     { id: 'tt-2', day: 'Mon', period: 2, time: '09:15 – 10:00', className: 'Grade 10 · A', subjectCode: 'SCI', subjectName: 'Science', teacherName: 'Mr. Rohan Kulkarni', room: 'Lab 102' },
     { id: 'tt-3', day: 'Mon', period: 3, time: '10:15 – 11:00', className: 'Grade 10 · A', subjectCode: 'ENG', subjectName: 'English', teacherName: 'Ms. Ananya Rao', room: '108' },
-    { id: 'tt-4', day: 'Tue', period: 1, time: '08:30 – 09:15', className: 'Grade 10 · A', subjectCode: 'CS', subjectName: 'Computer Science', teacherName: 'Mr. Karthik Menon', room: 'CS Lab 3' },
+    { id: 'tt-4', day: 'Tue', period: 1, time: '08:30 – 09:15', className: 'Grade 10 · A', subjectCode: 'TEL', subjectName: 'Telugu', teacherName: 'Mrs. Lakshmi Devi', room: 'Room 108' },
     { id: 'tt-5', day: 'Tue', period: 2, time: '09:15 – 10:00', className: 'Grade 10 · A', subjectCode: 'SST', subjectName: 'Social Studies', teacherName: 'Mrs. Meera Joshi', room: '201' },
     { id: 'tt-6', day: 'Wed', period: 1, time: '08:30 – 09:15', className: 'Grade 10 · A', subjectCode: 'HIN', subjectName: 'Hindi', teacherName: 'Mr. Vivek Sharma', room: '110' },
     { id: 'tt-7', day: 'Thu', period: 1, time: '08:30 – 09:15', className: 'Grade 10 · A', subjectCode: 'MATH', subjectName: 'Mathematics', teacherName: 'Mrs. Priya Nair', room: '204' },

@@ -17,6 +17,7 @@ import * as Haptics from 'expo-haptics';
 import {
   hasValidationErrors,
   validateEmail,
+  validatePassword,
   validateSignIn,
   type AuthRole,
   type FieldValidationErrors,
@@ -28,90 +29,76 @@ interface LoginScreenProps {
   onAuthenticated: (role: AuthRole) => void;
 }
 
-type Mode = 'login' | 'signup';
-type Step = 'details' | 'verify' | 'photo';
+type PortalRole = Extract<AuthRole, 'parent' | 'teacher' | 'admin' | 'super_admin'>;
+type PortalMode = 'parent' | 'admin';
+type ForgotStep = 'none' | 'email' | 'otp' | 'reset';
 
 const ROLE_CONFIGS: Record<
-  AuthRole,
+  PortalRole,
   {
     label: string;
     demoEmail: string;
     idLabel: string;
     defaultId: string;
-    extraLabel: string;
-    extraOptions: string[];
     loginSubtitle: string;
     loginOption: string;
   }
 > = {
-  student: {
-    label: 'Student',
-    demoEmail: 'aarav.10a@oakridgeschool.edu',
-    idLabel: 'Roll Number',
-    defaultId: 'SCH-10A-001',
-    extraLabel: 'Grade & Section',
-    extraOptions: ['Grade 10-A', 'Grade 10-B', 'Grade 9-A', 'Grade 11-Sci'],
-    loginSubtitle: 'Check live attendance, test results & leave.',
-    loginOption: 'Keep student session active',
-  },
   parent: {
     label: 'Parent',
     demoEmail: 'parent.mehta@oakridgeschool.edu',
     idLabel: 'Ward Roll No.',
     defaultId: 'SCH-10A-001',
-    extraLabel: 'Relationship',
-    extraOptions: ['Mother', 'Father', 'Guardian'],
-    loginSubtitle: 'Track ward progress & AI parent call alerts.',
+    loginSubtitle: 'Monitor ward attendance, results & AI parent calls.',
     loginOption: 'Enable AI call follow-up alerts',
   },
   teacher: {
     label: 'Teacher',
     demoEmail: 'priya.nair@oakridgeschool.edu',
+    idLabel: 'Faculty ID',
+    defaultId: 'OAK-TCH-10A',
+    loginSubtitle: 'Mark subject attendance, enter marks & submit to Class Teacher.',
+    loginOption: 'Sync class & subject schedule',
+  },
+  admin: {
+    label: 'Admin',
+    demoEmail: 'admin@oakridgeschool.edu',
     idLabel: 'School Code',
     defaultId: 'OAK-BLR-01',
-    extraLabel: 'Department',
-    extraOptions: ['Mathematics', 'Science', 'English', 'Admin'],
-    loginSubtitle: 'Upload attendance & marks, approve leaves.',
-    loginOption: 'Sync gradebook session',
+    loginSubtitle: 'Approve leaves, manage requests & publish class results.',
+    loginOption: 'Sync school operations console',
   },
   super_admin: {
     label: 'Super Admin',
     demoEmail: 'principal@oakridgeschool.edu',
     idLabel: 'Campus Code',
     defaultId: 'OAK-HQ-01',
-    extraLabel: 'Designation',
-    extraOptions: ['Principal', 'Vice Principal', 'Director'],
     loginSubtitle: 'Oversee fees, staff, campuses & analytics.',
     loginOption: 'Require 2FA verification',
   },
 };
 
-const ROLES: AuthRole[] = ['student', 'parent', 'teacher', 'super_admin'];
 const DEMO_OTP = '482913';
-const AVATAR_PRESETS = ['AM', 'PN', 'ZK', 'KS', 'VR', 'RM'];
 
 export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
-  const [mode, setMode] = useState<Mode>('login');
-  const [step, setStep] = useState<Step>('details');
-  const [role, setRole] = useState<AuthRole>('student');
-  const [extraOption, setExtraOption] = useState(ROLE_CONFIGS.student.extraOptions[0]);
+  const [mode, setMode] = useState<PortalMode>('parent');
+  const [parentRole, setParentRole] = useState<'parent' | 'teacher'>('parent');
+  const [adminRole, setAdminRole] = useState<'admin' | 'super_admin'>('admin');
+  const [forgotStep, setForgotStep] = useState<ForgotStep>('none');
   const [optionChecked, setOptionChecked] = useState(true);
 
-  const [email, setEmail] = useState(ROLE_CONFIGS.student.demoEmail);
+  const [email, setEmail] = useState(ROLE_CONFIGS.parent.demoEmail);
   const [password, setPassword] = useState('oakridge123');
   const [showPassword, setShowPassword] = useState(false);
 
-  const [fullName, setFullName] = useState('');
-  const [idCode, setIdCode] = useState(ROLE_CONFIGS.student.defaultId);
-  const [handle, setHandle] = useState('');
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState<string | null>(null);
   const [otpVerified, setOtpVerified] = useState(false);
-  const [selectedAvatar, setSelectedAvatar] = useState(AVATAR_PRESETS[0]);
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
 
   const [fieldErrors, setFieldErrors] = useState<FieldValidationErrors>({});
   const sheetAnim = useRef(new Animated.Value(0)).current;
-  const stepAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     Animated.timing(sheetAnim, { toValue: 1, duration: 380, useNativeDriver: true }).start();
@@ -121,19 +108,29 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
     if (Platform.OS !== 'web') void Haptics.selectionAsync();
   };
 
-  const animateStep = (next: Step) => {
-    stepAnim.setValue(0);
-    setStep(next);
-    Animated.spring(stepAnim, { toValue: 1, friction: 8, tension: 70, useNativeDriver: true }).start();
+  const activeRole: PortalRole = mode === 'parent' ? parentRole : adminRole;
+  const cfg = ROLE_CONFIGS[activeRole];
+
+  const switchMode = (next: PortalMode) => {
+    triggerHaptic();
+    setMode(next);
+    setForgotStep('none');
+    const nextRole: PortalRole = next === 'parent' ? parentRole : adminRole;
+    setEmail(ROLE_CONFIGS[nextRole].demoEmail);
+    setFieldErrors({});
   };
 
-  const switchRole = (next: AuthRole) => {
+  const switchParentRole = (next: 'parent' | 'teacher') => {
     triggerHaptic();
-    setRole(next);
-    const cfg = ROLE_CONFIGS[next];
-    setEmail(cfg.demoEmail);
-    setIdCode(cfg.defaultId);
-    setExtraOption(cfg.extraOptions[0]);
+    setParentRole(next);
+    setEmail(ROLE_CONFIGS[next].demoEmail);
+    setFieldErrors({});
+  };
+
+  const switchAdminRole = (next: 'admin' | 'super_admin') => {
+    triggerHaptic();
+    setAdminRole(next);
+    setEmail(ROLE_CONFIGS[next].demoEmail);
     setFieldErrors({});
   };
 
@@ -142,22 +139,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
     const errors = validateSignIn({ email, password });
     setFieldErrors(errors);
     if (hasValidationErrors(errors)) return;
-    onAuthenticated(role);
-  };
-
-  const handleDetailsNext = () => {
-    triggerHaptic();
-    const errors: FieldValidationErrors = {};
-    if (fullName.trim().length < 2) errors.fullName = 'Enter your full name.';
-    const emailErr = validateEmail(email);
-    if (emailErr) errors.email = emailErr;
-    if (!idCode.trim()) errors.rollNumber = `Enter ${ROLE_CONFIGS[role].idLabel.toLowerCase()}.`;
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-    setOtp('');
-    setOtpError(null);
-    setOtpVerified(false);
-    animateStep('verify');
+    onAuthenticated(activeRole);
   };
 
   const handleOtpChange = (val: string) => {
@@ -174,13 +156,25 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
     }
   };
 
-  const cfg = ROLE_CONFIGS[role];
+  const handleResetPassword = () => {
+    const pErr = validatePassword(newPass, true);
+    if (pErr) {
+      setFieldErrors({ password: pErr });
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setFieldErrors({ password: 'Passwords do not match.' });
+      return;
+    }
+    setPassword(newPass);
+    setForgotStep('none');
+    setFieldErrors({});
+  };
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} bounces={false}>
-          {/* Homepage-matched #181824 -> #27253B -> #3B355B Hero */}
           <View style={styles.hero}>
             <Image source={require('../../assets/campus-hero.jpg')} style={styles.heroImage} resizeMode="cover" />
             <LinearGradient
@@ -190,7 +184,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             <View style={styles.heroTopRow}>
               <AbstractLogoMark size={36} />
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>Oakridge ERP</Text>
+                <Text style={styles.badgeText}>{cfg.defaultId}</Text>
               </View>
             </View>
             <View style={styles.heroTitleBlock}>
@@ -217,48 +211,59 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
               },
             ]}
           >
-            {/* Log in / Sign up Mode Switch */}
+            {/* Parent / Teacher vs Admin / Super Admin Switch */}
             <View style={styles.modeSwitch}>
-              {(['login', 'signup'] as const).map((m) => {
+              {(['parent', 'admin'] as const).map((m) => {
                 const active = mode === m;
                 return (
-                  <Pressable
-                    key={m}
-                    onPress={() => {
-                      triggerHaptic();
-                      setMode(m);
-                      setStep('details');
-                      setFieldErrors({});
-                    }}
-                    style={[styles.modeBtn, active && styles.modeBtnActive]}
-                  >
+                  <Pressable key={m} onPress={() => switchMode(m)} style={[styles.modeBtn, active && styles.modeBtnActive]}>
                     <Text style={[styles.modeText, active && styles.modeTextActive]}>
-                      {m === 'login' ? 'Log in' : 'Sign up'}
+                      {m === 'parent' ? 'Parent / Teacher' : 'Admin / Super Admin'}
                     </Text>
                   </Pressable>
                 );
               })}
             </View>
 
-            {/* 4-Role Selector */}
-            <View style={styles.segment}>
-              {ROLES.map((r) => {
-                const active = role === r;
-                return (
-                  <Pressable
-                    key={r}
-                    onPress={() => switchRole(r)}
-                    style={[styles.segmentBtn, active && styles.segmentBtnActive]}
-                  >
-                    <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
-                      {ROLE_CONFIGS[r].label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            {mode === 'parent' && forgotStep === 'none' && (
+              <View style={styles.segment}>
+                {(['parent', 'teacher'] as const).map((r) => {
+                  const active = parentRole === r;
+                  return (
+                    <Pressable
+                      key={r}
+                      onPress={() => switchParentRole(r)}
+                      style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+                    >
+                      <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                        {r === 'parent' ? 'Parent' : 'Teacher'}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
 
-            {mode === 'login' ? (
+            {mode === 'admin' && forgotStep === 'none' && (
+              <View style={styles.segment}>
+                {(['admin', 'super_admin'] as const).map((r) => {
+                  const active = adminRole === r;
+                  return (
+                    <Pressable
+                      key={r}
+                      onPress={() => switchAdminRole(r)}
+                      style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+                    >
+                      <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                        {ROLE_CONFIGS[r].label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+
+            {forgotStep === 'none' ? (
               <View style={styles.formBlock}>
                 <Text style={styles.fieldLabel}>{cfg.label} Email</Text>
                 <TextInput
@@ -288,133 +293,74 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 </View>
                 {fieldErrors.password && <Text style={styles.errorText}>{fieldErrors.password}</Text>}
 
-                <Pressable
-                  onPress={() => {
-                    triggerHaptic();
-                    setOptionChecked((c) => !c);
-                  }}
-                  style={styles.optionRow}
-                >
-                  <View style={[styles.checkbox, optionChecked && styles.checkboxOn]}>
-                    {optionChecked && <Text style={styles.checkMark}>✓</Text>}
-                  </View>
-                  <Text style={styles.optionText}>{cfg.loginOption}</Text>
-                </Pressable>
+                <View style={styles.metaRow}>
+                  <Pressable
+                    onPress={() => {
+                      triggerHaptic();
+                      setOptionChecked((c) => !c);
+                    }}
+                    style={styles.optionRow}
+                  >
+                    <View style={[styles.checkbox, optionChecked && styles.checkboxOn]}>
+                      {optionChecked && <Text style={styles.checkMark}>✓</Text>}
+                    </View>
+                    <Text style={styles.optionText}>{cfg.loginOption}</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => {
+                      setOtp('');
+                      setOtpVerified(false);
+                      setOtpError(null);
+                      setFieldErrors({});
+                      setForgotStep('email');
+                    }}
+                  >
+                    <Text style={styles.forgotLink}>Forgot password?</Text>
+                  </Pressable>
+                </View>
 
                 <Pressable onPress={handleLogin} style={styles.primaryBtn}>
                   <Text style={styles.primaryBtnText}>Log in as {cfg.label}</Text>
                 </Pressable>
               </View>
             ) : (
-              <Animated.View
-                style={[
-                  styles.formBlock,
-                  {
-                    opacity: stepAnim,
-                    transform: [
-                      {
-                        translateY: stepAnim.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [10, 0],
-                        }),
-                      },
-                    ],
-                  },
-                ]}
-              >
-                {/* Stepper */}
-                <View style={styles.stepperRow}>
-                  {(['details', 'verify', 'photo'] as const).map((s, idx) => {
-                    const done =
-                      (step === 'verify' && idx === 0) || (step === 'photo' && idx < 2);
-                    const active = step === s;
-                    return (
-                      <View key={s} style={styles.stepCol}>
-                        <View
-                          style={[
-                            styles.stepBar,
-                            active && { backgroundColor: '#181824' },
-                            done && { backgroundColor: '#10B981' },
-                          ]}
-                        />
-                        <Text style={[styles.stepLabel, (active || done) && { color: '#181824' }]}>
-                          {idx + 1}. {s === 'details' ? 'Details' : s === 'verify' ? 'OTP' : 'Photo'}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
-
-                {step === 'details' && (
-                  <View style={{ gap: 10 }}>
-                    <Text style={styles.fieldLabel}>Full Name</Text>
-                    <TextInput
-                      value={fullName}
-                      onChangeText={setFullName}
-                      placeholder="Aarav Mehta"
-                      placeholderTextColor="#94A3B8"
-                      style={[styles.input, fieldErrors.fullName && styles.inputError]}
-                    />
-                    {fieldErrors.fullName && <Text style={styles.errorText}>{fieldErrors.fullName}</Text>}
-
-                    <Text style={styles.fieldLabel}>{cfg.label} Email</Text>
+              <View style={styles.formBlock}>
+                {forgotStep === 'email' && (
+                  <>
+                    <Text style={styles.fieldLabel}>Reset {cfg.label} Password</Text>
                     <TextInput
                       value={email}
                       onChangeText={setEmail}
                       autoCapitalize="none"
                       keyboardType="email-address"
-                      placeholder={cfg.demoEmail}
-                      placeholderTextColor="#94A3B8"
-                      style={[styles.input, fieldErrors.email && styles.inputError]}
+                      style={styles.input}
                     />
-                    {fieldErrors.email && <Text style={styles.errorText}>{fieldErrors.email}</Text>}
-
-                    <Text style={styles.fieldLabel}>{cfg.idLabel}</Text>
-                    <TextInput
-                      value={idCode}
-                      onChangeText={setIdCode}
-                      placeholder={cfg.defaultId}
-                      placeholderTextColor="#94A3B8"
-                      style={[styles.input, fieldErrors.rollNumber && styles.inputError]}
-                    />
-
-                    <Text style={styles.fieldLabel}>{cfg.extraLabel}</Text>
-                    <View style={styles.chipRow}>
-                      {cfg.extraOptions.map((opt) => {
-                        const on = extraOption === opt;
-                        return (
-                          <Pressable
-                            key={opt}
-                            onPress={() => {
-                              triggerHaptic();
-                              setExtraOption(opt);
-                            }}
-                            style={[styles.chip, on && styles.chipActive]}
-                          >
-                            <Text style={[styles.chipText, on && styles.chipTextActive]}>{opt}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-
-                    <Pressable onPress={handleDetailsNext} style={[styles.primaryBtn, { marginTop: 8 }]}>
-                      <Text style={styles.primaryBtnText}>Continue to Verify →</Text>
+                    <Pressable
+                      onPress={() => {
+                        const err = validateEmail(email);
+                        if (err) {
+                          setFieldErrors({ email: err });
+                          return;
+                        }
+                        setFieldErrors({});
+                        setForgotStep('otp');
+                      }}
+                      style={styles.primaryBtn}
+                    >
+                      <Text style={styles.primaryBtnText}>Send OTP Code</Text>
                     </Pressable>
-                  </View>
+                  </>
                 )}
 
-                {step === 'verify' && (
-                  <View style={{ gap: 12 }}>
-                    <Pressable
-                      onPress={() => handleOtpChange(DEMO_OTP)}
-                      style={styles.toastBanner}
-                    >
+                {forgotStep === 'otp' && (
+                  <>
+                    <Pressable onPress={() => handleOtpChange(DEMO_OTP)} style={styles.toastBanner}>
                       <Text style={styles.toastText}>
-                        Oakridge Verification · Tap to autofill <Text style={{ fontWeight: '800' }}>{DEMO_OTP}</Text>
+                        Password Reset OTP · Tap to autofill <Text style={{ fontWeight: '800' }}>{DEMO_OTP}</Text>
                       </Text>
                     </Pressable>
 
-                    {/* Twofold-style Split 3+3 Capsule OTP */}
                     <View style={styles.otpTwofoldRow}>
                       <View style={[styles.otpHalf, otpVerified && styles.otpHalfOk]}>
                         {[0, 1, 2].map((i) => (
@@ -438,77 +384,59 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                       onChangeText={handleOtpChange}
                       keyboardType="number-pad"
                       maxLength={6}
-                      placeholder="Enter 6-digit code"
+                      placeholder="Enter 6-digit OTP"
                       placeholderTextColor="#94A3B8"
                       style={[styles.input, { textAlign: 'center', letterSpacing: 4 }]}
                     />
 
                     {otpError && <Text style={[styles.errorText, { textAlign: 'center' }]}>{otpError}</Text>}
-                    {otpVerified && (
-                      <Text style={styles.verifiedText}>✓ Email verified</Text>
-                    )}
+                    {otpVerified && <Text style={styles.verifiedText}>✓ OTP Verified</Text>}
 
                     <Pressable
                       onPress={() => {
-                        if (otpVerified) animateStep('photo');
+                        if (otpVerified) setForgotStep('reset');
                         else handleOtpChange(otp);
                       }}
                       style={styles.primaryBtn}
                     >
                       <Text style={styles.primaryBtnText}>
-                        {otpVerified ? 'Continue to Photo →' : 'Verify Code'}
+                        {otpVerified ? 'Set New Password →' : 'Verify OTP'}
                       </Text>
                     </Pressable>
-                  </View>
+                  </>
                 )}
 
-                {step === 'photo' && (
-                  <View style={{ gap: 14 }}>
-                    <View style={styles.idPreviewCard}>
-                      <View style={styles.idPreviewAvatar}>
-                        <Text style={styles.idPreviewAvatarText}>
-                          {(fullName.trim().slice(0, 2) || selectedAvatar).toUpperCase()}
-                        </Text>
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.idPreviewName}>{fullName || 'Oakridge Member'}</Text>
-                        <Text style={styles.idPreviewMeta}>
-                          {cfg.label} · {idCode} · {extraOption}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Text style={styles.fieldLabel}>Pick Campus Avatar</Text>
-                    <View style={styles.avatarRow}>
-                      {AVATAR_PRESETS.map((av) => {
-                        const on = selectedAvatar === av;
-                        return (
-                          <Pressable
-                            key={av}
-                            onPress={() => {
-                              triggerHaptic();
-                              setSelectedAvatar(av);
-                            }}
-                            style={[styles.avatarBtn, on && styles.avatarBtnOn]}
-                          >
-                            <Text style={[styles.avatarBtnText, on && { color: '#FFF' }]}>{av}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-
-                    <Pressable
-                      onPress={() => {
-                        triggerHaptic();
-                        onAuthenticated(role);
-                      }}
-                      style={styles.primaryBtn}
-                    >
-                      <Text style={styles.primaryBtnText}>Create {cfg.label} Account</Text>
+                {forgotStep === 'reset' && (
+                  <>
+                    <Text style={styles.fieldLabel}>New Password</Text>
+                    <TextInput
+                      value={newPass}
+                      onChangeText={setNewPass}
+                      secureTextEntry
+                      placeholder="Min 8 characters"
+                      placeholderTextColor="#94A3B8"
+                      style={styles.input}
+                    />
+                    <Text style={styles.fieldLabel}>Confirm Password</Text>
+                    <TextInput
+                      value={confirmPass}
+                      onChangeText={setConfirmPass}
+                      secureTextEntry
+                      placeholder="Confirm password"
+                      placeholderTextColor="#94A3B8"
+                      style={styles.input}
+                    />
+                    {fieldErrors.password && <Text style={styles.errorText}>{fieldErrors.password}</Text>}
+                    <Pressable onPress={handleResetPassword} style={styles.primaryBtn}>
+                      <Text style={styles.primaryBtnText}>Save &amp; Return to Login</Text>
                     </Pressable>
-                  </View>
+                  </>
                 )}
-              </Animated.View>
+
+                <Pressable onPress={() => setForgotStep('none')} style={{ alignItems: 'center', marginTop: 8 }}>
+                  <Text style={styles.forgotLink}>← Back to {cfg.label} Login</Text>
+                </Pressable>
+              </View>
             )}
           </Animated.View>
         </ScrollView>
@@ -554,7 +482,7 @@ const styles = StyleSheet.create({
   },
   modeBtn: { flex: 1, paddingVertical: 8, borderRadius: radii.pill, alignItems: 'center' },
   modeBtnActive: { backgroundColor: '#FFFFFF' },
-  modeText: { fontSize: 13, fontWeight: '700', color: '#64748B' },
+  modeText: { fontSize: 12.5, fontWeight: '700', color: '#64748B' },
   modeTextActive: { color: '#181824' },
   segment: {
     flexDirection: 'row',
@@ -565,7 +493,7 @@ const styles = StyleSheet.create({
   },
   segmentBtn: { flex: 1, paddingVertical: 8, borderRadius: radii.pill, alignItems: 'center' },
   segmentBtnActive: { backgroundColor: '#181824' },
-  segmentText: { fontSize: 11.5, fontWeight: '700', color: '#475569' },
+  segmentText: { fontSize: 12, fontWeight: '700', color: '#475569' },
   segmentTextActive: { color: '#FFFFFF' },
   formBlock: { gap: 10 },
   fieldLabel: { fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.6 },
@@ -594,7 +522,8 @@ const styles = StyleSheet.create({
   passwordInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14.5, fontWeight: '600', color: '#181824' },
   eyeBtn: { paddingHorizontal: 10, paddingVertical: 6 },
   eyeText: { fontSize: 12, fontWeight: '700', color: '#4F46E5' },
-  optionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 4 },
+  optionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   checkbox: {
     width: 18,
     height: 18,
@@ -606,7 +535,8 @@ const styles = StyleSheet.create({
   },
   checkboxOn: { backgroundColor: '#181824', borderColor: '#181824' },
   checkMark: { color: '#FFF', fontSize: 11, fontWeight: '800' },
-  optionText: { fontSize: 13, fontWeight: '600', color: '#475569' },
+  optionText: { fontSize: 12, fontWeight: '600', color: '#475569' },
+  forgotLink: { fontSize: 12, fontWeight: '700', color: '#4F46E5' },
   primaryBtn: {
     backgroundColor: '#181824',
     borderRadius: radii.pill,
@@ -615,22 +545,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   primaryBtnText: { color: '#FFF', fontSize: 14.5, fontWeight: '700' },
-  stepperRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-  stepCol: { flex: 1, gap: 4 },
-  stepBar: { height: 4, borderRadius: 99, backgroundColor: '#E2E8F0' },
-  stepLabel: { fontSize: 11, fontWeight: '700', color: '#94A3B8' },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: {
-    backgroundColor: '#F4F5FB',
-    borderRadius: radii.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(24,24,36,0.08)',
-  },
-  chipActive: { backgroundColor: '#EEF0FF', borderColor: '#4F46E5' },
-  chipText: { fontSize: 11.5, fontWeight: '700', color: '#475569' },
-  chipTextActive: { color: '#3730A3' },
   toastBanner: {
     backgroundColor: '#EEF0FF',
     borderRadius: 14,
@@ -655,36 +569,4 @@ const styles = StyleSheet.create({
   otpDigit: { fontSize: 22, fontWeight: '700', color: '#181824' },
   otpHinge: { width: 10, height: 3, borderRadius: 99, backgroundColor: '#181824' },
   verifiedText: { textAlign: 'center', fontSize: 13, fontWeight: '700', color: '#047857' },
-  idPreviewCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#181824',
-    borderRadius: 18,
-    padding: 14,
-  },
-  idPreviewAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#4F46E5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  idPreviewAvatarText: { color: '#FFF', fontSize: 16, fontWeight: '800' },
-  idPreviewName: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  idPreviewMeta: { color: '#CBD5E1', fontSize: 11.5, marginTop: 2 },
-  avatarRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  avatarBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#F4F5FB',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(24,24,36,0.1)',
-  },
-  avatarBtnOn: { backgroundColor: '#181824', borderColor: '#4F46E5' },
-  avatarBtnText: { fontSize: 12.5, fontWeight: '800', color: '#181824' },
 });

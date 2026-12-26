@@ -74,6 +74,7 @@ export interface LeaveRequestRecord {
   status: LeaveStatus;
   appliedOn: string;
   reviewedBy?: string;
+  reviewedAt?: number;
 }
 
 export interface ParentConcernRecord {

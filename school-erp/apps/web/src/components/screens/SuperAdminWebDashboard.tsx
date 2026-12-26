@@ -12,7 +12,10 @@ import {
   CreditCard,
   Download,
   Globe2,
+  MessageSquareText,
+  PhoneCall,
   Plus,
+  Send,
   ShieldCheck,
   Trash2,
   UserPlus,
@@ -28,10 +31,14 @@ import { useSchoolErp } from '@/lib/SchoolErpContext';
 import { AnimatedNumber } from '../ds/AnimatedNumber';
 import { CollapsibleShell, type NavItem } from '../ds/CollapsibleShell';
 import { SchoolVelocityChart } from '../ds/ErpCharts';
+import { getLeaveModifyRemainingMin, LeaveDecisionPopup } from '../ds/LeaveDecisionPopup';
 import { StatusBadge } from '../ds/StatusBadge';
+import { TeacherAssignmentPanel } from '../ds/TeacherAssignmentPanel';
 
 type SuperNavId =
   | 'overview'
+  | 'requests'
+  | 'assign-teachers'
   | 'fees'
   | 'timetable'
   | 'students'
@@ -52,10 +59,20 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
     addHoliday,
     deleteHoliday,
     addTimetableSlot,
+    reviewLeaveRequest,
+    triggerAiCallForConcern,
+    replyToConcern,
   } = useSchoolErp();
 
   const [isEmpty, setIsEmpty] = useState(false);
   const [activeNav, setActiveNav] = useState<SuperNavId>('overview');
+  const [reqFilter, setReqFilter] = useState<'all' | 'teacher' | 'student' | 'concerns'>('all');
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [toast, setToast] = useState<string | null>(null);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
+  };
   const [showProvisionDrawer, setShowProvisionDrawer] = useState(false);
   const [newBranchName, setNewBranchName] = useState('');
   const [newBranchCity, setNewBranchCity] = useState('');
@@ -76,8 +93,14 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
   const [ttPeriod, setTtPeriod] = useState(2);
   const [ttSubjectCode, setTtSubjectCode] = useState('MATH');
 
+  const pendingLeavesCount = state.leaveRequests.filter((l) => l.status === 'pending').length;
+  const openConcernsCount = state.concerns.filter((c) => c.status !== 'resolved').length;
+  const totalPendingRequests = pendingLeavesCount + openConcernsCount;
+
   const superAdminNav: NavItem[] = [
     { id: 'overview', label: 'Overview', icon: <Globe2 className="h-4 w-4" /> },
+    { id: 'requests', label: 'Requests & Leaves', icon: <CalendarDays className="h-4 w-4" />, badge: totalPendingRequests > 0 ? String(totalPendingRequests) : undefined },
+    { id: 'assign-teachers', label: 'Assign Teachers (1–10)', icon: <Users className="h-4 w-4" />, badge: '30' },
     { id: 'fees', label: 'Fee Management', icon: <CreditCard className="h-4 w-4" /> },
     { id: 'timetable', label: 'Timetable Management', icon: <Clock className="h-4 w-4" /> },
     { id: 'students', label: 'Student Management', icon: <Users className="h-4 w-4" />, badge: String(state.students.length) },
@@ -94,6 +117,32 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
   const totalBranchStudents = state.branches.reduce((s, b) => s + b.studentCount, 0);
   const overallAtt = computeAttendanceSummary(isEmpty ? [] : state.attendance);
   const overallScore = computeScoreAverage(isEmpty ? [] : state.testResults);
+
+  const downloadCsv = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportAttendanceCsv = () => {
+    const header = 'Date,StudentId,Subject,Status,MarkedBy\n';
+    const rows = state.attendance
+      .map((a) => `${a.date},${a.studentId},${a.subjectCode},${a.status},"${a.markedBy}"`)
+      .join('\n');
+    downloadCsv('oakridge-attendance-register.csv', header + rows);
+  };
+
+  const handleExportFeesCsv = () => {
+    const header = 'Student,StudentId,Term,Amount,PaidAmount,DueDate,Status\n';
+    const rows = state.fees
+      .map((f) => `"${f.studentName}",${f.studentId},"${f.term}",${f.amount},${f.paidAmount},${f.dueDate},${f.status}`)
+      .join('\n');
+    downloadCsv('oakridge-fee-register.csv', header + rows);
+  };
 
   const handleExportCsv = () => {
     const header = 'RollNumber,Name,Class,AttendancePct,AvgScorePct,Grade\n';
@@ -146,16 +195,32 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
       isEmptyState={isEmpty}
       onToggleEmptyState={() => setIsEmpty((prev) => !prev)}
       headerActions={
-        <button
-          type="button"
-          onClick={() => setShowProvisionDrawer(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#09090B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2F5BFF] transition"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add Campus
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveNav('requests')}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#EEF0FF] px-3 py-1.5 text-xs font-semibold text-[#3730A3] hover:bg-[#E0E7FF] transition"
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+            Requests ({totalPendingRequests})
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowProvisionDrawer(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#181824] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2F5BFF] transition"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Campus
+          </button>
+        </div>
       }
     >
+      {toast && (
+        <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-bold text-emerald-800">
+          {toast}
+        </div>
+      )}
+      <LeaveDecisionPopup />
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C5CFF]">
@@ -273,6 +338,57 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
 
           <aside className="space-y-6 xl:col-span-4">
             <div className="swiss-card p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-[#09090B]">Pending Requests &amp; Leaves</h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveNav('requests')}
+                  className="text-xs font-bold text-[#4F46E5] hover:underline"
+                >
+                  View All ({totalPendingRequests}) →
+                </button>
+              </div>
+              <div className="space-y-2">
+                {state.leaveRequests.filter((l) => l.status === 'pending').slice(0, 3).map((lv) => (
+                  <div key={lv.id} className="rounded-xl border border-[#EAECEF] bg-[#FAFAFC] p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#09090B] truncate">{lv.requesterName}</span>
+                      <span className="rounded bg-[#EEF0FF] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#3730A3]">
+                        {lv.requesterRole}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-zinc-500 truncate">{lv.fromDate} → {lv.toDate} · {lv.reason}</p>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          reviewLeaveRequest(lv.id, 'approved', 'Super Admin');
+                          showToast(`Approved ${lv.requesterRole} leave for ${lv.requesterName}.`);
+                        }}
+                        className="flex-1 rounded-full bg-emerald-600 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          reviewLeaveRequest(lv.id, 'rejected', 'Super Admin');
+                          showToast(`Rejected ${lv.requesterRole} leave for ${lv.requesterName}.`);
+                        }}
+                        className="flex-1 rounded-full bg-rose-50 py-1 text-[11px] font-bold text-rose-700 border border-rose-200 hover:bg-rose-100"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {pendingLeavesCount === 0 && (
+                  <p className="text-xs text-zinc-500">No pending leave requests.</p>
+                )}
+              </div>
+            </div>
+
+            <div className="swiss-card p-5 space-y-3">
               <h2 className="text-sm font-bold text-[#09090B]">Quick Module Launch</h2>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {superAdminNav.slice(1, 9).map((m) => (
@@ -304,6 +420,175 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
               </div>
             </div>
           </aside>
+        </div>
+      )}
+
+      {/* ASSIGN TEACHERS TO GRADES 1-10 (SECTIONS A, B, C) */}
+      {activeNav === 'assign-teachers' && <TeacherAssignmentPanel actorLabel="Super Admin" />}
+
+      {/* REQUESTS & LEAVES (Teachers, Students & Parent Concerns) */}
+      {activeNav === 'requests' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-white p-1.5 shadow-xs border border-[#EAECEF]">
+              {(
+                [
+                  ['all', 'All Requests'],
+                  ['teacher', 'Teacher Leaves'],
+                  ['student', 'Student Leaves'],
+                  ['concerns', `Parent Concerns (${openConcernsCount})`],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setReqFilter(key)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                    reqFilter === key ? 'bg-[#181824] text-white' : 'text-slate-600 hover:text-[#181824]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {reqFilter !== 'concerns' && (
+            <section className="swiss-card p-6 space-y-4">
+              <h2 className="text-sm font-bold text-[#09090B]">Leave Requests (Teachers, Staff &amp; Students)</h2>
+              <div className="space-y-3">
+                {state.leaveRequests
+                  .filter((lv) => {
+                    if (reqFilter === 'teacher') return lv.requesterRole === 'teacher';
+                    if (reqFilter === 'student') return lv.requesterRole === 'student';
+                    return true;
+                  })
+                  .map((lv) => (
+                    <div key={lv.id} className="rounded-2xl border border-[#EAECEF] bg-[#FAFAFC] p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-[#09090B]">{lv.requesterName}</span>
+                          <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase border ${
+                            lv.requesterRole === 'teacher'
+                              ? 'bg-[#EEF0FF] text-[#3730A3] border-indigo-200'
+                              : 'bg-white text-zinc-500 border-[#EAECEF]'
+                          }`}>
+                            {lv.requesterRole}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-xs font-semibold text-zinc-600">
+                          {lv.classOrDept} · {lv.fromDate} → {lv.toDate}
+                        </div>
+                        <p className="mt-1 text-xs text-zinc-500">{lv.reason}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {lv.status === 'pending' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reviewLeaveRequest(lv.id, 'approved', 'Super Admin');
+                                showToast(`Approved ${lv.requesterRole} leave for ${lv.requesterName}.`);
+                              }}
+                              className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reviewLeaveRequest(lv.id, 'rejected', 'Super Admin');
+                                showToast(`Rejected ${lv.requesterRole} leave for ${lv.requesterName}.`);
+                              }}
+                              className="rounded-full bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-700 border border-rose-200 hover:bg-rose-100"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <StatusBadge
+                              label={lv.status.charAt(0).toUpperCase() + lv.status.slice(1)}
+                              tone={lv.status === 'approved' ? 'eligible' : lv.status === 'rejected' ? 'ineligible' : 'review'}
+                            />
+                            {getLeaveModifyRemainingMin(lv.reviewedAt) > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = lv.status === 'approved' ? 'rejected' : 'approved';
+                                  reviewLeaveRequest(lv.id, next, 'Super Admin');
+                                  showToast(`Modified ${lv.requesterName} leave to ${next}.`);
+                                }}
+                                className="rounded-full bg-[#EEF0FF] px-3 py-1 text-[11px] font-bold text-[#3730A3] hover:bg-[#E0E7FF] transition"
+                              >
+                                Modify ({getLeaveModifyRemainingMin(lv.reviewedAt)}m left)
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
+
+          {(reqFilter === 'all' || reqFilter === 'concerns') && (
+            <section className="swiss-card p-6 space-y-4">
+              <h2 className="text-sm font-bold text-[#09090B]">Parent Concerns &amp; AI Call Escalations</h2>
+              <div className="space-y-3">
+                {state.concerns.map((c) => (
+                  <div key={c.id} className="rounded-2xl border border-[#EAECEF] bg-[#FAFAFC] p-4 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-[#09090B]">{c.subject}</span>
+                          <StatusBadge label={c.category} tone="info" />
+                        </div>
+                        <div className="mt-1 text-xs font-semibold text-zinc-600">
+                          {c.parentName} (Parent of {c.studentName} · {c.className})
+                        </div>
+                        <p className="mt-1 text-xs text-zinc-500">{c.message}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerAiCallForConcern(c.id);
+                          showToast(`AI call triggered to ${c.parentPhone}.`);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#4F46E5] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#4338CA]"
+                      >
+                        <PhoneCall className="h-3.5 w-3.5" />
+                        Trigger AI Call
+                      </button>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        value={replyDrafts[c.id] ?? ''}
+                        onChange={(e) => setReplyDrafts((p) => ({ ...p, [c.id]: e.target.value }))}
+                        placeholder="Write Super Admin response & mark resolved..."
+                        className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#4F46E5]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const text = replyDrafts[c.id]?.trim();
+                          if (!text) return;
+                          replyToConcern(c.id, text);
+                          setReplyDrafts((p) => ({ ...p, [c.id]: '' }));
+                          showToast(`Replied & resolved concern from ${c.parentName}.`);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#181824] px-4 py-2 text-xs font-bold text-white hover:bg-[#27253B]"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Resolve
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
@@ -541,13 +826,27 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
       {activeNav === 'reports' && (
         <section className="space-y-6">
           <div className="swiss-card p-6">
-            <div className="flex justify-end mb-3">
+            <div className="flex flex-wrap justify-end gap-2 mb-3">
+              <button
+                type="button"
+                onClick={handleExportAttendanceCsv}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#181824] hover:border-[#4F46E5]"
+              >
+                <Download className="h-3.5 w-3.5" /> Attendance CSV
+              </button>
+              <button
+                type="button"
+                onClick={handleExportFeesCsv}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#181824] hover:border-[#4F46E5]"
+              >
+                <Download className="h-3.5 w-3.5" /> Fees CSV
+              </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#181824] px-4 py-2 text-xs font-bold text-white"
               >
-                <Download className="h-3.5 w-3.5" /> Download CSV Report
+                <Download className="h-3.5 w-3.5" /> Student Report CSV
               </button>
             </div>
             <SchoolVelocityChart isEmpty={isEmpty} />

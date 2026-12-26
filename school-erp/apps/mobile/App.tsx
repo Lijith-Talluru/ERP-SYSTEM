@@ -117,7 +117,7 @@ export default function App() {
       <StatusBar style={role ? 'dark' : 'light'} />
       {!role ? (
         <LoginScreen onAuthenticated={(r) => setRole(r)} />
-      ) : role === 'teacher' || role === 'super_admin' ? (
+      ) : role === 'teacher' || role === 'admin' || role === 'super_admin' ? (
         <TeacherQuickScreen
           erpState={erpState}
           onSaveAttendance={handleSaveAttendance}
