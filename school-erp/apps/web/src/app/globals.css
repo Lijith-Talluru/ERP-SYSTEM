@@ -155,3 +155,37 @@
 .login-card-animate {
   animation: loginCardEntrance 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Official Single-Page Report Card Print / PDF Isolation */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #official-report-card-print,
+  #official-report-card-print * {
+    visibility: visible !important;
+  }
+  #official-report-card-print {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 16px 20px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+}

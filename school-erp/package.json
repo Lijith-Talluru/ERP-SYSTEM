@@ -12,5 +12,9 @@
     "build:web": "npm --workspace=apps/web run build",
     "dev:mobile": "npm --workspace=apps/mobile run start",
     "typecheck": "npm --workspace=packages/design-system run typecheck && npm --workspace=packages/auth run typecheck && npm --workspace=apps/web run typecheck && npm --workspace=apps/mobile run typecheck"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
   }
 }
