@@ -1,0 +1,382 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/full-erp.spec.js",
+      "--project=chromium",
+      "--reporter=json"
+    ],
+    "configFile": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\playwright.config.js",
+    "rootDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 5
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/HP/.gemini/antigravity/scratch/ERP-SYSTEM/school-erp/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests",
+        "snapshotDir": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "trace": "on-first-retry",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 6,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "e2e\\full-erp.spec.js",
+      "file": "e2e/full-erp.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Full ERP E2E — All Roles, Routes & Responsive Layouts",
+          "file": "e2e/full-erp.spec.js",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "all routes render with zero uncaught page errors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 23791,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-28T07:38:20.656Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c032a74fd9bb33272e34-7b04efe6b18082e27a1b",
+              "file": "e2e/full-erp.spec.js",
+              "line": 6,
+              "column": 3
+            },
+            {
+              "title": "Parent workflow: multi-child switcher, bell alerts, PTM booking & Official Report Card PDF",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "failed",
+                      "duration": 13878,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('navigation', { name: 'Primary student navigation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('navigation', { name: 'Primary student navigation' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('navigation', { name: 'Primary student navigation' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('navigation', { name: 'Primary student navigation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('navigation', { name: 'Primary student navigation' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('navigation', { name: 'Primary student navigation' })\u001b[22m\n\n    at C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js:21:88",
+                        "location": {
+                          "file": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js",
+                          "column": 88,
+                          "line": 21
+                        },
+                        "snippet": " \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m`${BASE_URL}/login`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Log in as Parent'\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'navigation'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Primary student navigation'\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m\n \u001b[90m 23 |\u001b[39m     \u001b[90m// Multi-child switcher\u001b[39m\n \u001b[90m 24 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Kabir Mehta/i\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js",
+                            "column": 88,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('navigation', { name: 'Primary student navigation' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('navigation', { name: 'Primary student navigation' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('navigation', { name: 'Primary student navigation' })\u001b[22m\n\n\n  19 |     await page.goto(`${BASE_URL}/login`);\n  20 |     await page.getByRole('button', { name: 'Log in as Parent' }).click();\n> 21 |     await expect(page.getByRole('navigation', { name: 'Primary student navigation' })).toBeVisible();\n     |                                                                                        ^\n  22 |\n  23 |     // Multi-child switcher\n  24 |     await expect(page.getByRole('button', { name: /Kabir Mehta/i })).toBeVisible();\n    at C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js:21:88"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-28T07:38:20.335Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\test-results\\e2e-full-erp-Full-ERP-E2E--ec12c-ng-Official-Report-Card-PDF-chromium\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js",
+                        "column": 88,
+                        "line": 21
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c032a74fd9bb33272e34-199fb048c2b84688bd87",
+              "file": "e2e/full-erp.spec.js",
+              "line": 18,
+              "column": 3
+            },
+            {
+              "title": "Admin (Teacher) workflow: subject pill card name, attendance summary & syllabus tracker",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 19007,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-28T07:38:20.865Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c032a74fd9bb33272e34-1cb5c31d27a64411e4c3",
+              "file": "e2e/full-erp.spec.js",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "Super Admin workflow: Teacher Attendance, Global Search, Audit Log & Broadcast",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "timedOut",
+                      "duration": 30105,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js",
+                            "column": 69,
+                            "line": 66
+                          },
+                          "message": "Error: locator.click: Test timeout of 30000ms exceeded.\nBrowser logs:\n\n<launching> C:\\Users\\HP\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1260\\chrome-headless-shell-win64\\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\\Users\\HP\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-Excjcp --remote-debugging-pipe --no-startup-window\n<launched> pid=18652\n[pid=18652][err] [1228/130829.751:INFO:CONSOLE:25631] \"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.development.js (25631)\n[pid=18652][err] [1228/130833.614:INFO:CONSOLE:197] \"[Fast Refresh] rebuilding\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/hot-reloader/app/hot-reloader-app.js (197)\n[pid=18652][err] [1228/130836.155:INFO:CONSOLE:14] \"[Fast Refresh] done in 2542ms\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/report-hmr-latency.js (14)\n[pid=18652][err] [1228/130836.317:INFO:CONSOLE:197] \"[Fast Refresh] rebuilding\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/hot-reloader/app/hot-reloader-app.js (197)\n[pid=18652][err] [1228/130837.312:INFO:CONSOLE:14] \"[Fast Refresh] done in 994ms\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/report-hmr-latency.js (14)\n[pid=18652][err] [1228/130839.867:INFO:CONSOLE:197] \"[Fast Refresh] rebuilding\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/hot-reloader/app/hot-reloader-app.js (197)\n[pid=18652][err] [1228/130841.590:INFO:CONSOLE:14] \"[Fast Refresh] done in 1723ms\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/report-hmr-latency.js (14)\n[pid=18652][err] [1228/130842.006:INFO:CONSOLE:197] \"[Fast Refresh] rebuilding\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/hot-reloader/app/hot-reloader-app.js (197)\n[pid=18652][err] [1228/130843.370:INFO:CONSOLE:14] \"[Fast Refresh] done in 1365ms\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/report-hmr-latency.js (14)\n[pid=18652][err] [1228/130843.725:INFO:CONSOLE:197] \"[Fast Refresh] rebuilding\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/hot-reloader/app/hot-reloader-app.js (197)\n[pid=18652][err] [1228/130845.398:INFO:CONSOLE:14] \"[Fast Refresh] done in 1674ms\", source: webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/dev/report-hmr-latency.js (14)\n[pid=18652] <gracefully close start>\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Super Admin' }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"font-bold text-[#4F46E5] cursor-pointer\">Admin / Super Admin →</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    36 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is inert\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n\n  64 |     await page.goto(`${BASE_URL}/login`);\n  65 |     await page.getByRole('button', { name: 'Admin / Super Admin' }).first().click();\n> 66 |     await page.getByRole('button', { name: 'Super Admin' }).first().click();\n     |                                                                     ^\n  67 |     await page.getByRole('button', { name: 'Log in as Super Admin' }).click();\n  68 |     await expect(page.getByText(/Super Admin Control Plane/i).first()).toBeVisible({ timeout: 10000 });\n  69 |\n    at C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\tests\\e2e\\full-erp.spec.js:66:69"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-28T07:38:20.545Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\ERP-SYSTEM\\school-erp\\test-results\\e2e-full-erp-Full-ERP-E2E--a9460--Search-Audit-Log-Broadcast-chromium\\error-context.md"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c032a74fd9bb33272e34-db6bccc71db2f7305e87",
+              "file": "e2e/full-erp.spec.js",
+              "line": 63,
+              "column": 3
+            },
+            {
+              "title": "Mobile (320px), Tablet (768px), and Desktop (1280px) have no horizontal overflow on /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 20244,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-28T07:38:20.656Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c032a74fd9bb33272e34-d3f8103cbb74db4827e2",
+              "file": "e2e/full-erp.spec.js",
+              "line": 80,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-28T07:38:16.796Z",
+    "duration": 35211.545,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

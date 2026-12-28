@@ -11,10 +11,23 @@
     "dev:web": "npm --workspace=apps/web run dev",
     "build:web": "npm --workspace=apps/web run build",
     "dev:mobile": "npm --workspace=apps/mobile run start",
-    "typecheck": "npm --workspace=packages/design-system run typecheck && npm --workspace=packages/auth run typecheck && npm --workspace=apps/web run typecheck && npm --workspace=apps/mobile run typecheck"
+    "typecheck": "npm --workspace=packages/design-system run typecheck && npm --workspace=packages/auth run typecheck && npm --workspace=apps/web run typecheck && npm --workspace=apps/mobile run typecheck",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:functional": "playwright test tests/e2e/full-erp.spec.js",
+    "test:security": "playwright test tests/security/security.spec.js && node scripts/run-security-audit.mjs",
+    "test:a11y": "playwright test tests/a11y/accessibility.spec.js",
+    "test:perf": "node scripts/run-perf-test.mjs",
+    "test:load": "node scripts/run-load-test.mjs",
+    "test:all": "node scripts/run-all-tests.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@faker-js/faker": "^10.6.0",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "autocannon": "^9.0.0",
+    "vitest": "^5.1.2"
   }
 }

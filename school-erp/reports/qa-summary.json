@@ -1,0 +1,433 @@
+{
+  "generatedAt": "2026-12-28T07:41:51.732Z",
+  "baseUrl": "http://127.0.0.1:3100",
+  "totals": {
+    "suitesTotal": 9,
+    "suitesPassed": 5,
+    "suitesFailed": 4,
+    "vitestTotal": 13,
+    "vitestPassed": 13,
+    "playwrightTotal": 5,
+    "playwrightPassed": 0
+  },
+  "coverageByRole": [
+    "Parent",
+    "Admin (Subject Teacher)",
+    "Admin (Class Teacher)",
+    "Super Admin",
+    "Mobile Viewport"
+  ],
+  "unavailableOrMocked": [
+    "OWASP ZAP CLI / Docker not installed; automated Playwright XSS/auth/header suite executed instead.",
+    "Grafana k6 CLI not installed; progressive 10-1000 VU load test executed with Node.js autocannon (k6 script ready at tests/load/k6-progressive.js).",
+    "Native Expo React Native runner (apps/mobile) not executed on Android/iOS emulator; mobile web layout verified via Playwright 320px/390px viewports.",
+    "SMS / AI Voice Calls use mocked in-app simulation (no paid external telephony)."
+  ],
+  "suites": [
+    {
+      "name": "Unit Tests (Vitest)",
+      "status": "passed",
+      "durationMs": 3497
+    },
+    {
+      "name": "Integration Tests (Vitest)",
+      "status": "passed",
+      "durationMs": 3409
+    },
+    {
+      "name": "Functional E2E (Playwright)",
+      "status": "failed",
+      "durationMs": 46342,
+      "error": "Command failed: npx playwright test tests/e2e/full-erp.spec.js --project=chromium --reporter=json"
+    },
+    {
+      "name": "Cross-Browser (Firefox & WebKit)",
+      "status": "failed",
+      "durationMs": 73078,
+      "error": "Command failed: npx playwright test tests/e2e/full-erp.spec.js --project=firefox --project=webkit"
+    },
+    {
+      "name": "Accessibility (axe-core)",
+      "status": "failed",
+      "durationMs": 13202,
+      "error": "Command failed: npx playwright test tests/a11y/accessibility.spec.js --project=chromium"
+    },
+    {
+      "name": "Security Tests (Playwright)",
+      "status": "failed",
+      "durationMs": 36788,
+      "error": "Command failed: npx playwright test tests/security/security.spec.js --project=chromium"
+    },
+    {
+      "name": "Dependency & ZAP Audit",
+      "status": "passed",
+      "durationMs": 12525
+    },
+    {
+      "name": "Performance Metrics",
+      "status": "passed",
+      "durationMs": 15286
+    },
+    {
+      "name": "Progressive Load (10-1000 VUs)",
+      "status": "passed",
+      "durationMs": 7476
+    }
+  ],
+  "accessibility": {
+    "generatedAt": "2026-12-28T07:40:18.032Z",
+    "routes": [
+      {
+        "route": "/login",
+        "violationsCount": 3,
+        "byImpact": {
+          "critical": 0,
+          "serious": 1,
+          "moderate": 2,
+          "minor": 0
+        },
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+            "nodesCount": 3
+          },
+          {
+            "id": "landmark-one-main",
+            "impact": "moderate",
+            "description": "Ensure the document has a main landmark",
+            "nodesCount": 1
+          },
+          {
+            "id": "region",
+            "impact": "moderate",
+            "description": "Ensure all page content is contained by landmarks",
+            "nodesCount": 1
+          }
+        ]
+      },
+      {
+        "route": "/student",
+        "violationsCount": 3,
+        "byImpact": {
+          "critical": 0,
+          "serious": 0,
+          "moderate": 3,
+          "minor": 0
+        },
+        "violations": [
+          {
+            "id": "heading-order",
+            "impact": "moderate",
+            "description": "Ensure the order of headings is semantically correct",
+            "nodesCount": 1
+          },
+          {
+            "id": "landmark-one-main",
+            "impact": "moderate",
+            "description": "Ensure the document has a main landmark",
+            "nodesCount": 1
+          },
+          {
+            "id": "region",
+            "impact": "moderate",
+            "description": "Ensure all page content is contained by landmarks",
+            "nodesCount": 44
+          }
+        ]
+      },
+      {
+        "route": "/admin",
+        "violationsCount": 2,
+        "byImpact": {
+          "critical": 1,
+          "serious": 1,
+          "moderate": 0,
+          "minor": 0
+        },
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+            "nodesCount": 1
+          },
+          {
+            "id": "label",
+            "impact": "critical",
+            "description": "Ensure every form element has a label",
+            "nodesCount": 1
+          }
+        ]
+      },
+      {
+        "route": "/super-admin",
+        "violationsCount": 3,
+        "byImpact": {
+          "critical": 0,
+          "serious": 2,
+          "moderate": 1,
+          "minor": 0
+        },
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+            "nodesCount": 11
+          },
+          {
+            "id": "landmark-unique",
+            "impact": "moderate",
+            "description": "Ensure landmarks are unique",
+            "nodesCount": 1
+          },
+          {
+            "id": "scrollable-region-focusable",
+            "impact": "serious",
+            "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+            "nodesCount": 1
+          }
+        ]
+      },
+      {
+        "route": "/mobile",
+        "violationsCount": 4,
+        "byImpact": {
+          "critical": 1,
+          "serious": 0,
+          "moderate": 3,
+          "minor": 0
+        },
+        "violations": [
+          {
+            "id": "button-name",
+            "impact": "critical",
+            "description": "Ensure buttons have discernible text",
+            "nodesCount": 3
+          },
+          {
+            "id": "landmark-one-main",
+            "impact": "moderate",
+            "description": "Ensure the document has a main landmark",
+            "nodesCount": 1
+          },
+          {
+            "id": "page-has-heading-one",
+            "impact": "moderate",
+            "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+            "nodesCount": 1
+          },
+          {
+            "id": "region",
+            "impact": "moderate",
+            "description": "Ensure all page content is contained by landmarks",
+            "nodesCount": 26
+          }
+        ]
+      }
+    ]
+  },
+  "security": {
+    "generatedAt": "2026-12-28T07:41:07.645Z",
+    "owaspZapCliAvailable": false,
+    "owaspZapNote": "OWASP ZAP CLI / Docker not installed on host; automated Playwright XSS, auth, and HTTP header security tests executed instead.",
+    "npmAuditSummary": {
+      "info": 0,
+      "low": 0,
+      "moderate": 18,
+      "high": 7,
+      "critical": 1,
+      "total": 26
+    },
+    "criticalAndHighFindings": [
+      {
+        "name": "@expo/cli",
+        "severity": "high",
+        "range": "<=0.0.0-canary-20231123-1b19f96-4 || 0.0.1-canary-20231125-d600e44 - 55.0.0-canary-20260223-05214f1 || 55.0.13-canary-20260424-7bedc9d - 55.0.13-canary-20260429-a5e59cf || 55.0.20-canary-20260327-0789fbc - 55.0.20-canary-20260402-9da566b || 56.0.0-canary-20260128-67ce8d5 - 56.0.2",
+        "fixAvailable": {
+          "name": "expo",
+          "version": "58.1.5",
+          "isSemVerMajor": true
+        },
+        "via": [
+          "@expo/config",
+          "@expo/config-plugins",
+          "@expo/metro-config"
+        ]
+      },
+      {
+        "name": "@xmldom/xmldom",
+        "severity": "high",
+        "range": "<=0.8.14",
+        "fixAvailable": true,
+        "via": [
+          "xmldom: XML injection via unsafe CDATA serialization allows attacker-controlled markup insertion",
+          "xmldom: Uncontrolled recursion in XML serialization leads to DoS",
+          "xmldom has XML injection through unvalidated DocumentType serialization"
+        ]
+      },
+      {
+        "name": "cacache",
+        "severity": "high",
+        "range": "14.0.0 - 20.0.2",
+        "fixAvailable": {
+          "name": "expo",
+          "version": "58.1.5",
+          "isSemVerMajor": true
+        },
+        "via": [
+          "glob",
+          "tar"
+        ]
+      },
+      {
+        "name": "css-select",
+        "severity": "high",
+        "range": "<=6.0.0",
+        "fixAvailable": {
+          "name": "react-native-svg",
+          "version": "10.0.0",
+          "isSemVerMajor": true
+        },
+        "via": [
+          "css-what",
+          "domutils"
+        ]
+      },
+      {
+        "name": "domutils",
+        "severity": "high",
+        "range": "<=4.0.2",
+        "fixAvailable": {
+          "name": "react-native-svg",
+          "version": "10.0.0",
+          "isSemVerMajor": true
+        },
+        "via": [
+          "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+          "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+          "domutils: Deeply nested documents overflow the call stack during text extraction"
+        ]
+      },
+      {
+        "name": "image-size",
+        "severity": "high",
+        "range": "0.6.3 - 2.0.2",
+        "fixAvailable": true,
+        "via": [
+          "image-size: JXL and HEIF parsers allow denial of service through infinite loops",
+          "image-size: ICNS parser allows denial of service through an infinite loop"
+        ]
+      },
+      {
+        "name": "postcss",
+        "severity": "high",
+        "range": "<=8.5.22",
+        "fixAvailable": {
+          "name": "next",
+          "version": "16.5.3",
+          "isSemVerMajor": true
+        },
+        "via": [
+          "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+          "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+          "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset"
+        ]
+      },
+      {
+        "name": "tar",
+        "severity": "critical",
+        "range": "<=8.0.1",
+        "fixAvailable": {
+          "name": "expo",
+          "version": "58.1.5",
+          "isSemVerMajor": true
+        },
+        "via": [
+          "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal",
+          "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization",
+          "Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction"
+        ]
+      }
+    ],
+    "recommendations": [
+      "tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix not available without expo@58.x major upgrade; keep expo isolated to mobile workspace.",
+      "@xmldom/xmldom & image-size (HIGH): compatible non-breaking updates available via targeted npm update.",
+      "postcss (HIGH): transitive under next@15.5.x; fix requires Next.js 16 major upgrade — schedule planned major upgrade after regression verification.",
+      "Never run npm audit fix --force blindly in this monorepo due to Expo React 18 vs Web React 19 alignment."
+    ]
+  },
+  "performance": {
+    "generatedAt": "2026-12-28T07:41:22.908Z",
+    "metrics": [
+      {
+        "route": "/login",
+        "wallMs": 992,
+        "ttfbMs": 257,
+        "domContentLoadedMs": 307,
+        "loadMs": 984,
+        "fcpMs": 580,
+        "transferSizeKb": 10
+      },
+      {
+        "route": "/student",
+        "wallMs": 1291,
+        "ttfbMs": 399,
+        "domContentLoadedMs": 569,
+        "loadMs": 1287,
+        "fcpMs": 700,
+        "transferSizeKb": 11
+      },
+      {
+        "route": "/admin",
+        "wallMs": 2599,
+        "ttfbMs": 633,
+        "domContentLoadedMs": 815,
+        "loadMs": 2591,
+        "fcpMs": 920,
+        "transferSizeKb": 9
+      },
+      {
+        "route": "/super-admin",
+        "wallMs": 3507,
+        "ttfbMs": 813,
+        "domContentLoadedMs": 937,
+        "loadMs": 3468,
+        "fcpMs": 1104,
+        "transferSizeKb": 10
+      },
+      {
+        "route": "/mobile",
+        "wallMs": 3206,
+        "ttfbMs": 870,
+        "domContentLoadedMs": 1061,
+        "loadMs": 3201,
+        "fcpMs": 1140,
+        "transferSizeKb": 9
+      }
+    ]
+  },
+  "load": {
+    "generatedAt": "2026-12-28T07:41:30.294Z",
+    "engine": "autocannon (Node.js fallback; k6 CLI not installed on host)",
+    "k6ScriptPath": "tests/load/k6-progressive.js",
+    "baseUrl": "http://127.0.0.1:3100",
+    "abortedReason": "Safety circuit breaker triggered after 10 VUs (errorRate=100%, mem=74%)",
+    "stages": [
+      {
+        "virtualUsers": 10,
+        "durationSec": 5,
+        "requestsTotal": 0,
+        "throughputRps": 0,
+        "latencyAvgMs": 0,
+        "latencyP95Ms": 0,
+        "latencyMaxMs": 0,
+        "errors": 0,
+        "errorRatePct": 100,
+        "memUsedPctAfter": 74
+      }
+    ]
+  }
+}

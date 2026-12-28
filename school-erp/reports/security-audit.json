@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-12-28T07:41:07.645Z",
+  "owaspZapCliAvailable": false,
+  "owaspZapNote": "OWASP ZAP CLI / Docker not installed on host; automated Playwright XSS, auth, and HTTP header security tests executed instead.",
+  "npmAuditSummary": {
+    "info": 0,
+    "low": 0,
+    "moderate": 18,
+    "high": 7,
+    "critical": 1,
+    "total": 26
+  },
+  "criticalAndHighFindings": [
+    {
+      "name": "@expo/cli",
+      "severity": "high",
+      "range": "<=0.0.0-canary-20231123-1b19f96-4 || 0.0.1-canary-20231125-d600e44 - 55.0.0-canary-20260223-05214f1 || 55.0.13-canary-20260424-7bedc9d - 55.0.13-canary-20260429-a5e59cf || 55.0.20-canary-20260327-0789fbc - 55.0.20-canary-20260402-9da566b || 56.0.0-canary-20260128-67ce8d5 - 56.0.2",
+      "fixAvailable": {
+        "name": "expo",
+        "version": "58.1.5",
+        "isSemVerMajor": true
+      },
+      "via": [
+        "@expo/config",
+        "@expo/config-plugins",
+        "@expo/metro-config"
+      ]
+    },
+    {
+      "name": "@xmldom/xmldom",
+      "severity": "high",
+      "range": "<=0.8.14",
+      "fixAvailable": true,
+      "via": [
+        "xmldom: XML injection via unsafe CDATA serialization allows attacker-controlled markup insertion",
+        "xmldom: Uncontrolled recursion in XML serialization leads to DoS",
+        "xmldom has XML injection through unvalidated DocumentType serialization"
+      ]
+    },
+    {
+      "name": "cacache",
+      "severity": "high",
+      "range": "14.0.0 - 20.0.2",
+      "fixAvailable": {
+        "name": "expo",
+        "version": "58.1.5",
+        "isSemVerMajor": true
+      },
+      "via": [
+        "glob",
+        "tar"
+      ]
+    },
+    {
+      "name": "css-select",
+      "severity": "high",
+      "range": "<=6.0.0",
+      "fixAvailable": {
+        "name": "react-native-svg",
+        "version": "10.0.0",
+        "isSemVerMajor": true
+      },
+      "via": [
+        "css-what",
+        "domutils"
+      ]
+    },
+    {
+      "name": "domutils",
+      "severity": "high",
+      "range": "<=4.0.2",
+      "fixAvailable": {
+        "name": "react-native-svg",
+        "version": "10.0.0",
+        "isSemVerMajor": true
+      },
+      "via": [
+        "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+        "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+        "domutils: Deeply nested documents overflow the call stack during text extraction"
+      ]
+    },
+    {
+      "name": "image-size",
+      "severity": "high",
+      "range": "0.6.3 - 2.0.2",
+      "fixAvailable": true,
+      "via": [
+        "image-size: JXL and HEIF parsers allow denial of service through infinite loops",
+        "image-size: ICNS parser allows denial of service through an infinite loop"
+      ]
+    },
+    {
+      "name": "postcss",
+      "severity": "high",
+      "range": "<=8.5.22",
+      "fixAvailable": {
+        "name": "next",
+        "version": "16.5.3",
+        "isSemVerMajor": true
+      },
+      "via": [
+        "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+        "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+        "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset"
+      ]
+    },
+    {
+      "name": "tar",
+      "severity": "critical",
+      "range": "<=8.0.1",
+      "fixAvailable": {
+        "name": "expo",
+        "version": "58.1.5",
+        "isSemVerMajor": true
+      },
+      "via": [
+        "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal",
+        "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization",
+        "Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction"
+      ]
+    }
+  ],
+  "recommendations": [
+    "tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix not available without expo@58.x major upgrade; keep expo isolated to mobile workspace.",
+    "@xmldom/xmldom & image-size (HIGH): compatible non-breaking updates available via targeted npm update.",
+    "postcss (HIGH): transitive under next@15.5.x; fix requires Next.js 16 major upgrade — schedule planned major upgrade after regression verification.",
+    "Never run npm audit fix --force blindly in this monorepo due to Expo React 18 vs Web React 19 alignment."
+  ]
+}

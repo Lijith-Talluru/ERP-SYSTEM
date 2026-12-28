@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-28T07:41:22.908Z",
+  "metrics": [
+    {
+      "route": "/login",
+      "wallMs": 992,
+      "ttfbMs": 257,
+      "domContentLoadedMs": 307,
+      "loadMs": 984,
+      "fcpMs": 580,
+      "transferSizeKb": 10
+    },
+    {
+      "route": "/student",
+      "wallMs": 1291,
+      "ttfbMs": 399,
+      "domContentLoadedMs": 569,
+      "loadMs": 1287,
+      "fcpMs": 700,
+      "transferSizeKb": 11
+    },
+    {
+      "route": "/admin",
+      "wallMs": 2599,
+      "ttfbMs": 633,
+      "domContentLoadedMs": 815,
+      "loadMs": 2591,
+      "fcpMs": 920,
+      "transferSizeKb": 9
+    },
+    {
+      "route": "/super-admin",
+      "wallMs": 3507,
+      "ttfbMs": 813,
+      "domContentLoadedMs": 937,
+      "loadMs": 3468,
+      "fcpMs": 1104,
+      "transferSizeKb": 10
+    },
+    {
+      "route": "/mobile",
+      "wallMs": 3206,
+      "ttfbMs": 870,
+      "domContentLoadedMs": 1061,
+      "loadMs": 3201,
+      "fcpMs": 1140,
+      "transferSizeKb": 9
+    }
+  ]
+}

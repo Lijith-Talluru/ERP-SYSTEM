@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-28T07:41:30.294Z",
+  "engine": "autocannon (Node.js fallback; k6 CLI not installed on host)",
+  "k6ScriptPath": "tests/load/k6-progressive.js",
+  "baseUrl": "http://127.0.0.1:3100",
+  "abortedReason": "Safety circuit breaker triggered after 10 VUs (errorRate=100%, mem=74%)",
+  "stages": [
+    {
+      "virtualUsers": 10,
+      "durationSec": 5,
+      "requestsTotal": 0,
+      "throughputRps": 0,
+      "latencyAvgMs": 0,
+      "latencyP95Ms": 0,
+      "latencyMaxMs": 0,
+      "errors": 0,
+      "errorRatePct": 100,
+      "memUsedPctAfter": 74
+    }
+  ]
+}
