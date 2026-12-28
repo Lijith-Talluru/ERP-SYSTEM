@@ -825,6 +825,12 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
               <tbody className="divide-y divide-[#EAECEF]">
                 {teacherAssignments.map((t) => {
                   const status = teacherAttendance[t.email] ?? 'present';
+                  const approvedTeacherLeave = state.leaveRequests.find(
+                    (lv) =>
+                      lv.requesterRole === 'teacher' &&
+                      lv.status === 'approved' &&
+                      lv.requesterName.toLowerCase() === t.name.toLowerCase()
+                  );
                   return (
                     <tr key={t.email}>
                       <td className="px-6 py-3.5">
@@ -843,29 +849,35 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
                         {t.assignedClasses.length} classes
                       </td>
                       <td className="px-4 py-3.5 text-right">
-                        <div className="inline-flex rounded-lg border border-[#EAECEF] bg-[#FAFAFC] p-0.5">
-                          {(['present', 'late', 'absent'] as const).map((st) => (
-                            <button
-                              key={st}
-                              type="button"
-                              onClick={() => {
-                                setTeacherAttendanceStatus(t.email, st);
-                                showToast(`${t.name} marked ${st}.`);
-                              }}
-                              className={`rounded-md px-2.5 py-1 text-[11px] font-bold capitalize transition ${
-                                status === st
-                                  ? st === 'present'
-                                    ? 'bg-emerald-600 text-white'
-                                    : st === 'late'
-                                      ? 'bg-amber-500 text-white'
-                                      : 'bg-rose-600 text-white'
-                                  : 'text-zinc-600 hover:text-zinc-900'
-                              }`}
-                            >
-                              {st}
-                            </button>
-                          ))}
-                        </div>
+                        {approvedTeacherLeave ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
+                            Leave Approved ({approvedTeacherLeave.fromDate} → {approvedTeacherLeave.toDate})
+                          </span>
+                        ) : (
+                          <div className="inline-flex rounded-lg border border-[#EAECEF] bg-[#FAFAFC] p-0.5">
+                            {(['present', 'late', 'absent'] as const).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                onClick={() => {
+                                  setTeacherAttendanceStatus(t.email, st);
+                                  showToast(`${t.name} marked ${st}.`);
+                                }}
+                                className={`rounded-md px-2.5 py-1 text-[11px] font-bold capitalize transition ${
+                                  status === st
+                                    ? st === 'present'
+                                      ? 'bg-emerald-600 text-white'
+                                      : st === 'late'
+                                        ? 'bg-amber-500 text-white'
+                                        : 'bg-rose-600 text-white'
+                                    : 'text-zinc-600 hover:text-zinc-900'
+                                }`}
+                              >
+                                {st}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );

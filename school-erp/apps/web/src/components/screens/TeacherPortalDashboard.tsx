@@ -138,11 +138,23 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
           { id: 'my-leave', label: 'Apply for Leave', icon: <CalendarDays className="h-4 w-4" /> },
         ];
 
+  const getApprovedStudentLeave = (studentId: string, date: string) =>
+    state.leaveRequests.find(
+      (lv) =>
+        lv.requesterRole === 'student' &&
+        lv.requesterId === studentId &&
+        lv.status === 'approved' &&
+        date >= lv.fromDate &&
+        date <= lv.toDate
+    );
+
   const handleSaveSubjectAttendance = () => {
-    const entries = classStudents.map((s) => ({
-      studentId: s.id,
-      status: attDraft[s.id] ?? 'present',
-    }));
+    const entries = classStudents.map((s) => {
+      const approved = getApprovedStudentLeave(s.id, attDate);
+      return approved
+        ? { studentId: s.id, status: 'excused' as AttendanceStatus, note: 'Leave Approved' }
+        : { studentId: s.id, status: attDraft[s.id] ?? 'present' };
+    });
     markAttendanceBatch(attDate, currentTeacher.subjectCode, entries, currentTeacher.name);
     showToast(`Saved ${currentTeacher.subjectName} attendance for ${activeClass}.`);
   };
@@ -424,27 +436,51 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
           </div>
           <div className="space-y-2">
             {classStudents.map((stu) => {
+              const approvedLeave = getApprovedStudentLeave(stu.id, attDate);
               const cur = attDraft[stu.id] ?? 'present';
               return (
-                <div key={stu.id} className="flex items-center justify-between rounded-xl border border-[#EAECEF] bg-[#FAFAFC] px-4 py-3">
+                <div
+                  key={stu.id}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+                    approvedLeave
+                      ? 'border-emerald-200 bg-emerald-50/70'
+                      : 'border-[#EAECEF] bg-[#FAFAFC]'
+                  }`}
+                >
                   <div>
-                    <div className="text-sm font-bold text-[#181824]">{stu.name}</div>
-                    <div className="text-xs text-slate-500">{stu.rollNumber}</div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[#181824]">{stu.name}</span>
+                      {approvedLeave && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                          <Lock className="h-3 w-3" /> Leave Approved
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {stu.rollNumber}
+                      {approvedLeave ? ` · Approved (${approvedLeave.fromDate} → ${approvedLeave.toDate})` : ''}
+                    </div>
                   </div>
-                  <div className="flex gap-1.5">
-                    {(['present', 'absent', 'late'] as AttendanceStatus[]).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setAttDraft((p) => ({ ...p, [stu.id]: st }))}
-                        className={`rounded-full px-3 py-1 text-xs font-bold capitalize transition ${
-                          cur === st ? 'bg-[#181824] text-white' : 'bg-white text-slate-600 border border-slate-200'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                  </div>
+                  {approvedLeave ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-3.5 py-1.5 text-xs font-extrabold text-emerald-700">
+                      <Lock className="h-3.5 w-3.5" /> Leave Approved (Attendance Locked)
+                    </span>
+                  ) : (
+                    <div className="flex gap-1.5">
+                      {(['present', 'absent', 'late'] as AttendanceStatus[]).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setAttDraft((p) => ({ ...p, [stu.id]: st }))}
+                          className={`rounded-full px-3 py-1 text-xs font-bold capitalize transition ${
+                            cur === st ? 'bg-[#181824] text-white' : 'bg-white text-slate-600 border border-slate-200'
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
