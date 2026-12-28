@@ -55,6 +55,9 @@ export function StudentWebHome({
   const {
     state,
     homeworkList,
+    ptmBookings,
+    bookPtmSlot,
+    getStudentTransport,
     activeRole,
     authUser,
     setActiveRole,
@@ -80,6 +83,13 @@ export function StudentWebHome({
   const [showReportCard, setShowReportCard] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [showConcernModal, setShowConcernModal] = useState(false);
+  const [showNotifPopover, setShowNotifPopover] = useState(false);
+
+  // PTM booking state
+  const [ptmDate, setPtmDate] = useState('2027-01-09');
+  const [ptmSlot, setPtmSlot] = useState('10:00 AM');
+  const [ptmNote, setPtmNote] = useState('');
+  const [ptmNotice, setPtmNotice] = useState<string | null>(null);
 
   // Leave form
   const [leaveFrom, setLeaveFrom] = useState('2026-12-28');
@@ -450,15 +460,58 @@ export function StudentWebHome({
               {isEmpty ? 'Live Data' : 'Empty State'}
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowIdCard(true)}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#14132B] shadow-xs hover:bg-white transition"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500" />
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowNotifPopover((p) => !p)}
+                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#14132B] shadow-xs hover:bg-white transition"
+                aria-label="Notifications"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500" />
+              </button>
+              {showNotifPopover && (
+                <div className="absolute right-0 top-11 z-50 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#14132B]">
+                      Alerts for {student.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotifPopover(false)}
+                      className="text-[11px] font-bold text-slate-400 hover:text-slate-700"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="space-y-2 max-h-72 overflow-y-auto text-xs">
+                    {homeworkList
+                      .filter((hw) => hw.classKey === 'ALL' || hw.classKey === `${student.className} · ${student.section}`)
+                      .slice(0, 3)
+                      .map((hw) => (
+                        <div key={hw.id} className="rounded-xl bg-[#F4F5FB] p-2.5">
+                          <div className="font-bold text-[#14132B]">{hw.subjectName}: {hw.title}</div>
+                          <div className="text-[11px] text-slate-500">{hw.postedBy} · Due {hw.dueDate}</div>
+                        </div>
+                      ))}
+                    {studentLeaves.slice(0, 2).map((lv) => (
+                      <div key={lv.id} className="rounded-xl bg-emerald-50 p-2.5">
+                        <div className="font-bold text-emerald-900">
+                          Leave {lv.status.toUpperCase()} ({lv.fromDate} → {lv.toDate})
+                        </div>
+                        <div className="text-[11px] text-emerald-700">{lv.reason}</div>
+                      </div>
+                    ))}
+                    {liveResults.some((r) => r.studentId === student.id && r.published) && (
+                      <div className="rounded-xl bg-indigo-50 p-2.5">
+                        <div className="font-bold text-indigo-900">Term Results Published</div>
+                        <div className="text-[11px] text-indigo-700">Tap Results to download your Report Card PDF.</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {!embedded && (
               <>
@@ -1045,6 +1098,109 @@ export function StudentWebHome({
                       ))}
                   </div>
                 </section>
+
+                {/* School Bus / Transport & PTM Slot Booking */}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  {(() => {
+                    const bus = getStudentTransport(student.id, student.className);
+                    return (
+                      <section className="aurora-glass-card p-6 space-y-3">
+                        <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B]">
+                          School Bus &amp; Transport ({student.name})
+                        </h2>
+                        <div className="grid grid-cols-2 gap-3 text-xs">
+                          <div className="rounded-xl bg-white/90 p-3 border border-white">
+                            <div className="text-[10px] font-bold uppercase text-slate-400">Route &amp; Bus</div>
+                            <div className="font-extrabold text-[#14132B] mt-0.5">{bus.routeCode} · {bus.busNumber}</div>
+                          </div>
+                          <div className="rounded-xl bg-white/90 p-3 border border-white">
+                            <div className="text-[10px] font-bold uppercase text-slate-400">Pickup Stop</div>
+                            <div className="font-extrabold text-[#14132B] mt-0.5">{bus.stopName}</div>
+                          </div>
+                          <div className="rounded-xl bg-white/90 p-3 border border-white">
+                            <div className="text-[10px] font-bold uppercase text-slate-400">Pickup / Drop</div>
+                            <div className="font-extrabold text-[#4F46E5] mt-0.5">{bus.pickupTime} · {bus.dropTime}</div>
+                          </div>
+                          <div className="rounded-xl bg-white/90 p-3 border border-white">
+                            <div className="text-[10px] font-bold uppercase text-slate-400">Driver Contact</div>
+                            <div className="font-extrabold text-[#14132B] mt-0.5">{bus.driverName}</div>
+                            <div className="text-[11px] text-slate-500">{bus.driverPhone}</div>
+                          </div>
+                        </div>
+                      </section>
+                    );
+                  })()}
+
+                  <section className="aurora-glass-card p-6 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B]">
+                        Book PTM Slot
+                      </h2>
+                      {ptmNotice && (
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                          {ptmNotice}
+                        </span>
+                      )}
+                    </div>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        bookPtmSlot({
+                          studentId: student.id,
+                          studentName: student.name,
+                          classKey: `${student.className} · ${student.section}`,
+                          parentName: student.parentName,
+                          date: ptmDate,
+                          slotTime: ptmSlot,
+                          note: ptmNote.trim() || 'General academic review',
+                        });
+                        setPtmNote('');
+                        setPtmNotice('PTM slot booked!');
+                        setTimeout(() => setPtmNotice(null), 3000);
+                      }}
+                      className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
+                    >
+                      <input
+                        type="date"
+                        value={ptmDate}
+                        onChange={(e) => setPtmDate(e.target.value)}
+                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold"
+                      />
+                      <select
+                        value={ptmSlot}
+                        onChange={(e) => setPtmSlot(e.target.value)}
+                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold"
+                      >
+                        {['09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM'].map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-[#181824] px-3 py-2 font-bold text-white hover:bg-[#4F46E5] transition"
+                      >
+                        Reserve Slot
+                      </button>
+                      <input
+                        value={ptmNote}
+                        onChange={(e) => setPtmNote(e.target.value)}
+                        placeholder="Discussion topic (optional)"
+                        className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-3 py-2"
+                      />
+                    </form>
+                    <div className="space-y-1.5">
+                      {ptmBookings
+                        .filter((b) => b.studentId === student.id)
+                        .slice(0, 2)
+                        .map((b) => (
+                          <div key={b.id} className="flex items-center justify-between rounded-xl bg-white/90 px-3 py-2 text-xs border border-white">
+                            <span className="font-bold text-[#14132B]">{b.date} · {b.slotTime}</span>
+                            <span className="text-[11px] text-slate-500 truncate max-w-[180px]">{b.note}</span>
+                          </div>
+                        ))}
+                    </div>
+                  </section>
+                </div>
               </div>
             )}
 

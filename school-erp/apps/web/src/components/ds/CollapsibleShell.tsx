@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, Search, X } from 'lucide-react';
 import { useSchoolErp } from '@/lib/SchoolErpContext';
@@ -47,7 +47,26 @@ export function CollapsibleShell({
 }: CollapsibleShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { signOutUser } = useSchoolErp();
+  const [cmdQuery, setCmdQuery] = useState('');
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const { state, signOutUser } = useSchoolErp();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen(true);
+        setTimeout(() => searchInputRef.current?.focus(), 20);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const railClasses = darkRail
     ? 'bg-[#131232] text-white border-r border-white/10'
@@ -247,12 +266,71 @@ export function CollapsibleShell({
               </button>
               <span className="text-xs font-semibold text-zinc-500 truncate max-w-[160px] sm:max-w-none">{workspaceName}</span>
               <span className="hidden md:inline-block h-3.5 w-[1px] bg-zinc-200" />
-              <div className="hidden md:flex items-center gap-2 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-2.5 py-1 text-xs text-zinc-400 w-56">
-                <Search className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Search students, exams...</span>
-                <span className="ml-auto rounded bg-white px-1 text-[10px] font-semibold text-zinc-400 border border-[#EAECEF]">
-                  ⌘K
-                </span>
+              <div className="relative hidden md:block">
+                <div className="flex items-center gap-2 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-2.5 py-1 text-xs text-zinc-600 w-60 focus-within:border-[#2F5BFF] focus-within:bg-white transition">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                  <input
+                    ref={searchInputRef}
+                    value={cmdQuery}
+                    onFocus={() => setCmdOpen(true)}
+                    onChange={(e) => {
+                      setCmdQuery(e.target.value);
+                      setCmdOpen(true);
+                    }}
+                    placeholder="Search students, sections..."
+                    className="w-full bg-transparent text-xs outline-none placeholder:text-zinc-400"
+                  />
+                  <span className="ml-auto rounded bg-white px-1 text-[10px] font-semibold text-zinc-400 border border-[#EAECEF]">
+                    ⌘K
+                  </span>
+                </div>
+                {cmdOpen && cmdQuery.trim().length > 0 && (
+                  <div className="absolute left-0 top-10 z-50 w-80 rounded-xl border border-slate-200 bg-white p-2 shadow-xl space-y-1 max-h-72 overflow-y-auto">
+                    <div className="flex items-center justify-between px-2 py-1 text-[10px] font-bold uppercase text-zinc-400">
+                      <span>Quick Jump</span>
+                      <button type="button" onClick={() => setCmdOpen(false)} className="hover:text-zinc-700">Esc</button>
+                    </div>
+                    {navItems
+                      .filter((n) => n.label.toLowerCase().includes(cmdQuery.toLowerCase()))
+                      .map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectNav?.(n.id);
+                            setCmdOpen(false);
+                            setCmdQuery('');
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-zinc-700 hover:bg-[#EEF0FF] hover:text-[#2F5BFF]"
+                        >
+                          {n.icon}
+                          <span>Section: {n.label}</span>
+                        </button>
+                      ))}
+                    {state.students
+                      .filter(
+                        (s) =>
+                          s.name.toLowerCase().includes(cmdQuery.toLowerCase()) ||
+                          s.rollNumber.toLowerCase().includes(cmdQuery.toLowerCase())
+                      )
+                      .slice(0, 6)
+                      .map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectNav?.('students');
+                            setCmdOpen(false);
+                            setCmdQuery('');
+                          }}
+                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-50"
+                        >
+                          <span className="font-bold text-[#181824]">{s.name}</span>
+                          <span className="text-[10px] text-zinc-500">{s.className} · {s.section}</span>
+                        </button>
+                      ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -267,14 +345,35 @@ export function CollapsibleShell({
                 </button>
               )}
               {headerActions}
-              <button
-                type="button"
-                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EAECEF] bg-white text-zinc-600 hover:text-[#09090B] transition"
-                aria-label="Notifications"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen((p) => !p)}
+                  className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EAECEF] bg-white text-zinc-600 hover:text-[#09090B] transition"
+                  aria-label="Notifications"
+                >
+                  <Bell className="h-4 w-4" />
+                  <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
+                </button>
+                {notifOpen && (
+                  <div className="absolute right-0 top-10 z-50 w-72 sm:w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-xl space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-[#181824]">Recent Activity &amp; Alerts</span>
+                      <button type="button" onClick={() => setNotifOpen(false)} className="text-[11px] font-bold text-zinc-400 hover:text-zinc-700">
+                        Close
+                      </button>
+                    </div>
+                    <div className="space-y-1.5 max-h-60 overflow-y-auto">
+                      {state.auditLog.slice(0, 6).map((log) => (
+                        <div key={log.id} className="rounded-lg bg-slate-50 px-2.5 py-2 text-[11px]">
+                          <div className="font-bold text-[#181824]">{log.action}</div>
+                          <div className="text-zinc-400">{log.actor} · {log.timestampLabel}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </header>
         )}

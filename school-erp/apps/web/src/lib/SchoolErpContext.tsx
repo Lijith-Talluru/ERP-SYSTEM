@@ -68,6 +68,48 @@ export interface HomeworkItem {
   postedAt: string;
 }
 
+export interface PtmBooking {
+  id: string;
+  studentId: string;
+  studentName: string;
+  classKey: string;
+  parentName: string;
+  date: string;
+  slotTime: string;
+  note: string;
+}
+
+export interface TransportInfo {
+  routeCode: string;
+  busNumber: string;
+  stopName: string;
+  pickupTime: string;
+  dropTime: string;
+  driverName: string;
+  driverPhone: string;
+}
+
+export interface SyllabusItem {
+  id: string;
+  classKey: string;
+  subjectCode: string;
+  subjectName: string;
+  chapterTitle: string;
+  percent: number;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface SubstitutionRecord {
+  id: string;
+  absentTeacherEmail: string;
+  absentTeacherName: string;
+  substituteTeacherEmail: string;
+  substituteTeacherName: string;
+  date: string;
+  classes: string[];
+}
+
 export interface ClassResultPipelineState {
   subjectsSubmitted: string[];
   classTeacherSubmitted: boolean;
@@ -100,6 +142,18 @@ interface SchoolErpContextValue {
   teacherAssignments: TeacherAssignment[];
   homeworkList: HomeworkItem[];
   addHomework: (input: Omit<HomeworkItem, 'id' | 'postedAt'>) => void;
+  ptmBookings: PtmBooking[];
+  bookPtmSlot: (input: Omit<PtmBooking, 'id'>) => void;
+  getStudentTransport: (studentId: string, className: string) => TransportInfo;
+  syllabusProgress: SyllabusItem[];
+  updateSyllabusProgress: (input: Omit<SyllabusItem, 'id' | 'updatedAt'>) => void;
+  substitutions: SubstitutionRecord[];
+  assignSubstituteTeacher: (
+    absentTeacherEmail: string,
+    substituteTeacherEmail: string,
+    date: string
+  ) => void;
+  promoteClassStudents: (fromGrade: number) => number;
   updateTeacherAssignment: (
     email: string,
     patch: { assignedClasses?: string[]; classTeacherOf?: string | null },
@@ -257,6 +311,41 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
   const [resultPipeline, setResultPipeline] = useState<Record<string, ClassResultPipelineState>>(INITIAL_PIPELINE);
   const [teacherAssignments, setTeacherAssignments] = useState<TeacherAssignment[]>(INITIAL_TEACHER_ASSIGNMENTS);
   const [homeworkList, setHomeworkList] = useState<HomeworkItem[]>(INITIAL_HOMEWORK);
+  const [ptmBookings, setPtmBookings] = useState<PtmBooking[]>([
+    {
+      id: 'ptm-1',
+      studentId: 'stu-1',
+      studentName: 'Aarav',
+      classKey: 'Grade 10 · A',
+      parentName: 'Rajesh Verma',
+      date: '2027-01-09',
+      slotTime: '10:00 AM',
+      note: 'Review Term 2 preparation',
+    },
+  ]);
+  const [syllabusProgress, setSyllabusProgress] = useState<SyllabusItem[]>([
+    {
+      id: 'syl-1',
+      classKey: 'Grade 10 · A',
+      subjectCode: 'ENG',
+      subjectName: 'English',
+      chapterTitle: 'Unit 6: Analytical Essays & Literature',
+      percent: 82,
+      updatedBy: 'Ms. Ananya Rao',
+      updatedAt: 'Today',
+    },
+    {
+      id: 'syl-2',
+      classKey: 'Grade 10 · A',
+      subjectCode: 'MATH',
+      subjectName: 'Mathematics',
+      chapterTitle: 'Chapter 8: Trigonometry Applications',
+      percent: 76,
+      updatedBy: 'Mrs. Priya Nair',
+      updatedAt: 'Yesterday',
+    },
+  ]);
+  const [substitutions, setSubstitutions] = useState<SubstitutionRecord[]>([]);
   const [teacherAttendance, setTeacherAttendance] = useState<Record<string, AttendanceStatus>>(() =>
     Object.fromEntries(INITIAL_TEACHER_ASSIGNMENTS.map((t) => [t.email, 'present' as AttendanceStatus]))
   );
@@ -285,6 +374,9 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
           resultPipeline?: Record<string, ClassResultPipelineState>;
           teacherAssignments?: TeacherAssignment[];
           homeworkList?: HomeworkItem[];
+          ptmBookings?: PtmBooking[];
+          syllabusProgress?: SyllabusItem[];
+          substitutions?: SubstitutionRecord[];
         };
         if (parsedMeta.resultPipeline) setResultPipeline(parsedMeta.resultPipeline);
         if (Array.isArray(parsedMeta.teacherAssignments) && parsedMeta.teacherAssignments.length > 0) {
@@ -293,6 +385,9 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsedMeta.homeworkList)) {
           setHomeworkList(parsedMeta.homeworkList);
         }
+        if (Array.isArray(parsedMeta.ptmBookings)) setPtmBookings(parsedMeta.ptmBookings);
+        if (Array.isArray(parsedMeta.syllabusProgress)) setSyllabusProgress(parsedMeta.syllabusProgress);
+        if (Array.isArray(parsedMeta.substitutions)) setSubstitutions(parsedMeta.substitutions);
       }
     } catch {
       // Fallback to initial seed state if localStorage is unavailable or corrupt.
@@ -307,12 +402,19 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       window.localStorage.setItem(
         META_STORAGE_KEY,
-        JSON.stringify({ resultPipeline, teacherAssignments, homeworkList })
+        JSON.stringify({
+          resultPipeline,
+          teacherAssignments,
+          homeworkList,
+          ptmBookings,
+          syllabusProgress,
+          substitutions,
+        })
       );
     } catch {
       // Ignore quota errors in restricted browsers.
     }
-  }, [state, resultPipeline, teacherAssignments, homeworkList, hydrated]);
+  }, [state, resultPipeline, teacherAssignments, homeworkList, ptmBookings, syllabusProgress, substitutions, hydrated]);
 
   const signInUser = useCallback((user: AuthUserSession) => {
     setAuthUser(user);
@@ -816,6 +918,88 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const bookPtmSlot = useCallback((input: Omit<PtmBooking, 'id'>) => {
+    setPtmBookings((prev) => [
+      { ...input, id: `ptm-${Date.now()}` },
+      ...prev.filter((b) => !(b.studentId === input.studentId && b.date === input.date)),
+    ]);
+    setState((prev) => ({
+      ...prev,
+      auditLog: appendAudit(prev, input.parentName, `Booked PTM slot ${input.slotTime} on ${input.date} for ${input.studentName}`, 'PTM'),
+    }));
+  }, []);
+
+  const getStudentTransport = useCallback((studentId: string, className: string): TransportInfo => {
+    const routes: TransportInfo[] = [
+      { routeCode: 'Route R-04', busNumber: 'KA-01-ER-4404', stopName: 'Whitefield Main Gate', pickupTime: '07:25 AM', dropTime: '03:45 PM', driverName: 'Ramesh Gowda', driverPhone: '+91 98450 22104' },
+      { routeCode: 'Route R-07', busNumber: 'KA-01-ER-4407', stopName: 'Indiranagar 100ft Rd', pickupTime: '07:35 AM', dropTime: '03:50 PM', driverName: 'Suresh Babu', driverPhone: '+91 98450 22107' },
+      { routeCode: 'Route R-02', busNumber: 'KA-01-ER-4402', stopName: 'HSR Layout Sector 2', pickupTime: '07:20 AM', dropTime: '03:40 PM', driverName: 'Mahesh Kumar', driverPhone: '+91 98450 22102' },
+    ];
+    const hash = (studentId + className).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    return routes[hash % routes.length];
+  }, []);
+
+  const updateSyllabusProgress = useCallback((input: Omit<SyllabusItem, 'id' | 'updatedAt'>) => {
+    setSyllabusProgress((prev) => [
+      { ...input, id: `syl-${Date.now()}`, updatedAt: 'Just now' },
+      ...prev.filter((s) => !(s.classKey === input.classKey && s.subjectCode === input.subjectCode)),
+    ]);
+    setState((prev) => ({
+      ...prev,
+      auditLog: appendAudit(prev, input.updatedBy, `Updated ${input.subjectName} (${input.classKey}) syllabus to ${input.percent}%`, 'Academics'),
+    }));
+  }, []);
+
+  const assignSubstituteTeacher = useCallback(
+    (absentTeacherEmail: string, substituteTeacherEmail: string, date: string) => {
+      const absent = teacherAssignments.find((t) => t.email === absentTeacherEmail);
+      const sub = teacherAssignments.find((t) => t.email === substituteTeacherEmail);
+      if (!absent || !sub) return;
+      setSubstitutions((prev) => [
+        {
+          id: `sub-${Date.now()}`,
+          absentTeacherEmail: absent.email,
+          absentTeacherName: absent.name,
+          substituteTeacherEmail: sub.email,
+          substituteTeacherName: sub.name,
+          date,
+          classes: absent.assignedClasses,
+        },
+        ...prev.filter((s) => !(s.absentTeacherEmail === absent.email && s.date === date)),
+      ]);
+      setState((prev) => ({
+        ...prev,
+        auditLog: appendAudit(prev, 'Super Admin', `Assigned ${sub.name} as substitute for ${absent.name} (${date})`, 'Staff'),
+      }));
+    },
+    [teacherAssignments]
+  );
+
+  const promoteClassStudents = useCallback(
+    (fromGrade: number): number => {
+      if (fromGrade < 1 || fromGrade >= 10) return 0;
+      const fromLabel = `Grade ${fromGrade}`;
+      const toLabel = `Grade ${fromGrade + 1}`;
+      let count = 0;
+      setState((prev) => {
+        const updated = prev.students.map((s) => {
+          if (s.className === fromLabel) {
+            count += 1;
+            return { ...s, className: toLabel };
+          }
+          return s;
+        });
+        return {
+          ...prev,
+          students: updated,
+          auditLog: appendAudit(prev, 'Super Admin', `Promoted ${count} students from ${fromLabel} to ${toLabel}`, 'Promotion'),
+        };
+      });
+      return count;
+    },
+    []
+  );
+
   return (
     <SchoolErpContext.Provider
       value={{
@@ -834,6 +1018,14 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
         setTeacherAttendanceStatus,
         homeworkList,
         addHomework,
+        ptmBookings,
+        bookPtmSlot,
+        getStudentTransport,
+        syllabusProgress,
+        updateSyllabusProgress,
+        substitutions,
+        assignSubstituteTeacher,
+        promoteClassStudents,
         updateTeacherAssignment,
         submitSubjectMarks,
         submitClassResultsToAdmin,

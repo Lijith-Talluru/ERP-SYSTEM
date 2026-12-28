@@ -48,7 +48,8 @@ type SuperNavId =
   | 'attendance'
   | 'exams'
   | 'reports'
-  | 'calendar';
+  | 'calendar'
+  | 'audit';
 
 export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolean }) {
   const {
@@ -57,6 +58,11 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
     teacherAssignments,
     teacherAttendance,
     setTeacherAttendanceStatus,
+    substitutions,
+    assignSubstituteTeacher,
+    promoteClassStudents,
+    ptmBookings,
+    syllabusProgress,
     publishAllClassResults,
     addHomework,
     recordFeePayment,
@@ -75,6 +81,7 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
   const [activeNav, setActiveNav] = useState<SuperNavId>('overview');
   const [reqFilter, setReqFilter] = useState<'all' | 'teacher' | 'student' | 'concerns'>('all');
   const [studentSearch, setStudentSearch] = useState('');
+  const [promoteGrade, setPromoteGrade] = useState(9);
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeBody, setNoticeBody] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -120,6 +127,7 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
     { id: 'exams', label: 'Publish Class Results', icon: <BookOpenCheck className="h-4 w-4" /> },
     { id: 'reports', label: 'Reports & Analytics', icon: <BarChart3 className="h-4 w-4" /> },
     { id: 'calendar', label: 'Holidays & Calendar', icon: <CalendarDays className="h-4 w-4" /> },
+    { id: 'audit', label: 'Audit Log & PTM', icon: <ShieldCheck className="h-4 w-4" />, badge: String(state.auditLog.length) },
   ];
 
   const totalFees = state.fees.reduce((s, f) => s + f.amount, 0);
@@ -849,35 +857,62 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
                         {t.assignedClasses.length} classes
                       </td>
                       <td className="px-4 py-3.5 text-right">
-                        {approvedTeacherLeave ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
-                            Leave Approved ({approvedTeacherLeave.fromDate} → {approvedTeacherLeave.toDate})
-                          </span>
-                        ) : (
-                          <div className="inline-flex rounded-lg border border-[#EAECEF] bg-[#FAFAFC] p-0.5">
-                            {(['present', 'late', 'absent'] as const).map((st) => (
-                              <button
-                                key={st}
-                                type="button"
-                                onClick={() => {
-                                  setTeacherAttendanceStatus(t.email, st);
-                                  showToast(`${t.name} marked ${st}.`);
+                        <div className="flex flex-col items-end gap-1.5">
+                          {approvedTeacherLeave ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
+                              Leave Approved ({approvedTeacherLeave.fromDate} → {approvedTeacherLeave.toDate})
+                            </span>
+                          ) : (
+                            <div className="inline-flex rounded-lg border border-[#EAECEF] bg-[#FAFAFC] p-0.5">
+                              {(['present', 'late', 'absent'] as const).map((st) => (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  onClick={() => {
+                                    setTeacherAttendanceStatus(t.email, st);
+                                    showToast(`${t.name} marked ${st}.`);
+                                  }}
+                                  className={`rounded-md px-2.5 py-1 text-[11px] font-bold capitalize transition ${
+                                    status === st
+                                      ? st === 'present'
+                                        ? 'bg-emerald-600 text-white'
+                                        : st === 'late'
+                                          ? 'bg-amber-500 text-white'
+                                          : 'bg-rose-600 text-white'
+                                      : 'text-zinc-600 hover:text-zinc-900'
+                                  }`}
+                                >
+                                  {st}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {(status === 'absent' || Boolean(approvedTeacherLeave)) && (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-bold text-zinc-400">Substitute:</span>
+                              <select
+                                value={
+                                  substitutions.find((s) => s.absentTeacherEmail === t.email)?.substituteTeacherEmail ?? ''
+                                }
+                                onChange={(e) => {
+                                  if (!e.target.value) return;
+                                  assignSubstituteTeacher(t.email, e.target.value, new Date().toISOString().slice(0, 10));
+                                  showToast(`Substitute assigned for ${t.name}.`);
                                 }}
-                                className={`rounded-md px-2.5 py-1 text-[11px] font-bold capitalize transition ${
-                                  status === st
-                                    ? st === 'present'
-                                      ? 'bg-emerald-600 text-white'
-                                      : st === 'late'
-                                        ? 'bg-amber-500 text-white'
-                                        : 'bg-rose-600 text-white'
-                                    : 'text-zinc-600 hover:text-zinc-900'
-                                }`}
+                                className="rounded-lg border border-[#EAECEF] bg-white px-2 py-1 text-[11px] font-semibold"
                               >
-                                {st}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                                <option value="">Select cover…</option>
+                                {teacherAssignments
+                                  .filter((other) => other.email !== t.email)
+                                  .map((other) => (
+                                    <option key={other.email} value={other.email}>
+                                      {other.name} ({other.subjectCode})
+                                    </option>
+                                  ))}
+                              </select>
+                            </div>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -894,16 +929,39 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
           <div className="border-b border-[#EAECEF] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-[#09090B]">Student Global Search (Grades 1–10)</h2>
-              <p className="text-xs text-zinc-500">Search any student across all sections to inspect attendance, marks &amp; parent details</p>
+              <p className="text-xs text-zinc-500">Search any student across all sections or run end-of-year class promotion</p>
             </div>
-            <div className="flex items-center gap-2 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-3 py-1.5 min-w-[260px]">
-              <Search className="h-3.5 w-3.5 text-zinc-400" />
-              <input
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                placeholder="Search name, roll no, grade or parent..."
-                className="w-full bg-transparent text-xs font-medium outline-none"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-2.5 py-1 text-xs">
+                <select
+                  value={promoteGrade}
+                  onChange={(e) => setPromoteGrade(Number(e.target.value))}
+                  className="bg-transparent font-bold outline-none"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => (
+                    <option key={g} value={g}>Grade {g} → {g + 1}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const count = promoteClassStudents(promoteGrade);
+                    showToast(`Promoted ${count} students from Grade ${promoteGrade} to Grade ${promoteGrade + 1}.`);
+                  }}
+                  className="rounded-md bg-[#181824] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#2F5BFF]"
+                >
+                  Promote
+                </button>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-3 py-1.5 min-w-[230px]">
+                <Search className="h-3.5 w-3.5 text-zinc-400" />
+                <input
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  placeholder="Search name, roll no, grade or parent..."
+                  className="w-full bg-transparent text-xs font-medium outline-none"
+                />
+              </div>
             </div>
           </div>
           <div className="overflow-x-auto">
@@ -1029,6 +1087,74 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* AUDIT LOG, PTM & SYLLABUS */}
+      {activeNav === 'audit' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className="swiss-card p-6 space-y-3">
+              <h2 className="text-sm font-bold text-[#09090B]">PTM Slot Bookings ({ptmBookings.length})</h2>
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {ptmBookings.map((b) => (
+                  <div key={b.id} className="flex items-center justify-between rounded-xl border border-[#EAECEF] bg-[#FAFAFC] px-3.5 py-2.5 text-xs">
+                    <div>
+                      <div className="font-bold text-[#09090B]">{b.studentName} ({b.classKey})</div>
+                      <div className="text-[11px] text-zinc-500">Parent: {b.parentName} · {b.note}</div>
+                    </div>
+                    <span className="rounded-full bg-[#EEF0FF] px-2.5 py-1 text-[11px] font-bold text-[#3730A3] shrink-0">
+                      {b.date} · {b.slotTime}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="swiss-card p-6 space-y-3">
+              <h2 className="text-sm font-bold text-[#09090B]">Syllabus Completion Tracker</h2>
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {syllabusProgress.map((s) => (
+                  <div key={s.id} className="rounded-xl border border-[#EAECEF] bg-[#FAFAFC] px-3.5 py-2.5 text-xs space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[#09090B]">{s.subjectName} · {s.classKey}</span>
+                      <span className="font-extrabold text-[#4F46E5]">{s.percent}%</span>
+                    </div>
+                    <div className="text-[11px] text-zinc-500">{s.chapterTitle} · {s.updatedBy}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <section className="swiss-card overflow-hidden">
+            <div className="border-b border-[#EAECEF] px-6 py-4">
+              <h2 className="text-sm font-bold text-[#09090B]">System Audit Log</h2>
+              <p className="text-xs text-zinc-500">Tracks leave approvals, teacher assignments, promotions, and result publishing</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#FAFAFC] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <tr>
+                    <th className="px-6 py-3">Actor</th>
+                    <th className="px-4 py-3">Action</th>
+                    <th className="px-4 py-3">Module</th>
+                    <th className="px-4 py-3 text-right">Time</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAECEF]">
+                  {state.auditLog.map((log) => (
+                    <tr key={log.id} className="hover:bg-[#FAFAFC]">
+                      <td className="px-6 py-3 text-xs font-bold text-[#09090B]">{log.actor}</td>
+                      <td className="px-4 py-3 text-xs text-zinc-700">{log.action}</td>
+                      <td className="px-4 py-3"><StatusBadge label={log.module} tone="review" /></td>
+                      <td className="px-4 py-3 text-right text-xs text-zinc-400">{log.timestampLabel}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

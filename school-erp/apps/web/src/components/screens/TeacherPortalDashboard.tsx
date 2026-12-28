@@ -32,6 +32,9 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
     teacherAssignments,
     resultPipeline,
     homeworkList,
+    syllabusProgress,
+    updateSyllabusProgress,
+    substitutions,
     addHomework,
     markAttendanceBatch,
     submitSubjectMarks,
@@ -93,6 +96,8 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
   const [hwTitle, setHwTitle] = useState('');
   const [hwDesc, setHwDesc] = useState('');
   const [hwDue, setHwDue] = useState('2026-12-29');
+  const [sylChapter, setSylChapter] = useState('Unit 6: Core Concepts & Practice');
+  const [sylPercent, setSylPercent] = useState(75);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [savedAttendanceSummary, setSavedAttendanceSummary] = useState<{
     date: string;
@@ -363,6 +368,93 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
             </div>
           </div>
 
+          {/* Syllabus Progress & Substitute Cover */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="swiss-card p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="text-sm font-bold text-[#181824]">
+                  Syllabus Progress ({activeClass} · {currentTeacher.subjectName})
+                </div>
+                <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-xs font-extrabold text-[#3730A3]">
+                  {syllabusProgress.find((s) => s.classKey === activeClass && s.subjectCode === currentTeacher.subjectCode)?.percent ?? sylPercent}%
+                </span>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateSyllabusProgress({
+                    classKey: activeClass,
+                    subjectCode: currentTeacher.subjectCode,
+                    subjectName: currentTeacher.subjectName,
+                    chapterTitle: sylChapter.trim() || 'Current Unit',
+                    percent: sylPercent,
+                    updatedBy: currentTeacher.name,
+                  });
+                  showToast(`Updated ${currentTeacher.subjectName} syllabus progress to ${sylPercent}%.`);
+                }}
+                className="space-y-2.5 text-xs"
+              >
+                <input
+                  value={sylChapter}
+                  onChange={(e) => setSylChapter(e.target.value)}
+                  placeholder="Current chapter / unit"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 font-semibold"
+                />
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={sylPercent}
+                    onChange={(e) => setSylPercent(Number(e.target.value))}
+                    className="flex-1 accent-[#4F46E5]"
+                  />
+                  <span className="w-10 text-right font-extrabold text-[#181824]">{sylPercent}%</span>
+                  <button
+                    type="submit"
+                    className="rounded-full bg-[#181824] px-3.5 py-1.5 text-xs font-bold text-white"
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div className="swiss-card p-5 space-y-2.5">
+              <div className="text-sm font-bold text-[#181824]">Leave &amp; Substitute Cover</div>
+              {substitutions.filter(
+                (sub) =>
+                  sub.substituteTeacherEmail === currentTeacher.email ||
+                  sub.absentTeacherEmail === currentTeacher.email
+              ).length > 0 ? (
+                <div className="space-y-2 text-xs">
+                  {substitutions
+                    .filter(
+                      (sub) =>
+                        sub.substituteTeacherEmail === currentTeacher.email ||
+                        sub.absentTeacherEmail === currentTeacher.email
+                    )
+                    .map((sub) => (
+                      <div key={sub.id} className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                        <div className="font-bold text-amber-900">
+                          {sub.substituteTeacherEmail === currentTeacher.email
+                            ? `Covering for ${sub.absentTeacherName} (${sub.date})`
+                            : `Covered by ${sub.substituteTeacherName} (${sub.date})`}
+                        </div>
+                        <div className="text-[11px] text-amber-700 mt-0.5">
+                          Classes: {sub.classes.join(', ')}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  No substitute cover assigned. When Super Admin assigns a substitute for an absent/on-leave teacher, it appears here.
+                </p>
+              )}
+            </div>
+          </div>
+
           {viewMode === 'subject' ? (
             <div className="swiss-card p-6 space-y-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[#181824]">
@@ -593,7 +685,7 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
         viewMode === 'subject' ? (
           <section className="swiss-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-[#EEF0FF] px-3 py-1 text-xs font-bold text-[#3730A3]">
                   {activeClass} · {currentTeacher.subjectName} Only
                 </span>
@@ -602,6 +694,47 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
                   onChange={(e) => setExamName(e.target.value)}
                   className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold"
                 />
+                <label className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#181824] hover:border-[#4F46E5] transition">
+                  Import Marks CSV
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const text = String(reader.result ?? '');
+                        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+                        let updatedCount = 0;
+                        setMarksDraft((prev) => {
+                          const next = { ...prev };
+                          for (const line of lines) {
+                            const [keyRaw, marksRaw, ...rest] = line.split(',').map((p) => p.trim());
+                            if (!keyRaw || isNaN(Number(marksRaw))) continue;
+                            const stu = classStudents.find(
+                              (s) =>
+                                s.rollNumber.toLowerCase() === keyRaw.toLowerCase() ||
+                                s.name.toLowerCase() === keyRaw.toLowerCase()
+                            );
+                            if (stu) {
+                              next[stu.id] = {
+                                marks: String(Math.min(100, Math.max(0, Number(marksRaw)))),
+                                remarks: rest.join(', ') || prev[stu.id]?.remarks || 'Imported via CSV',
+                              };
+                              updatedCount += 1;
+                            }
+                          }
+                          return next;
+                        });
+                        showToast(`Imported marks for ${updatedCount} students from CSV.`);
+                      };
+                      reader.readAsText(file);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
               <button
                 type="button"
