@@ -27,7 +27,7 @@ const ACCOUNTS: Array<{ email: string; password: string; role: PortalAuthRole; n
   ...SUBJECT_TEACHER_ACCOUNTS.map((t) => ({
     email: t.email,
     password: t.password,
-    role: 'teacher' as PortalAuthRole,
+    role: 'admin' as PortalAuthRole,
     name: t.name,
   })),
   { email: 'admin@oakridgeschool.edu', password: 'oakridge123', role: 'admin', name: 'Ananya Verma' },

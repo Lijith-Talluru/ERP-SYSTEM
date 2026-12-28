@@ -27,7 +27,7 @@ export function Logo() {
 
 export function ModeSwitch({ flow }: { flow: PortalAuthFlow }) {
   const opts: { id: PortalMode; label: string }[] = [
-    { id: 'parent', label: 'Parent / Teacher' },
+    { id: 'parent', label: 'Parent' },
     { id: 'admin', label: 'Admin / Principal' },
   ];
   return (

@@ -8,7 +8,7 @@ import { spring } from './lib/tokens';
 import { BRAND, ROLE_CONFIGS } from './data';
 import { COL_W, COL_X, PAGE_H, PAGE_W } from './layout';
 import { Panel } from './Panel';
-import { AdminRoleSwitch, Field, Logo, MailToast, ModeSwitch, ParentRoleSwitch, PrimaryButton } from './parts';
+import { AdminRoleSwitch, Field, Logo, MailToast, ModeSwitch, PrimaryButton } from './parts';
 import { OtpTwofold } from './otp-twofold/OtpTwofold';
 import { CODE, SUBJECT_TEACHER_ACCOUNTS } from './service';
 import { usePortalAuthFlow, type AccountResult, type PortalAuthFlow } from './useSignupFlow';
@@ -186,7 +186,7 @@ function ForgotPasswordFlow({ flow, roleLabel }: { flow: PortalAuthFlow; roleLab
 
 function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean }) {
   const wrong = flow.loginStatus === 'wrong';
-  const cfg = ROLE_CONFIGS[flow.parentRole];
+  const cfg = ROLE_CONFIGS.parent;
   const isForgot = flow.mode === 'parent' && flow.forgotStep !== 'none';
 
   return (
@@ -200,7 +200,7 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
 
       <div data-rise className="mt-6">
         <h1 className="su-display text-[30px] leading-[36px] font-bold text-[#181824]">
-          {isForgot ? 'Reset password' : `${cfg.shortLabel === 'Admin' ? 'Teacher' : cfg.shortLabel} Portal`}
+          {isForgot ? 'Reset password' : 'Parent Portal'}
         </h1>
         <p className="mt-1 text-[13.5px] truncate" style={{ color: 'var(--ink-2)' }}>
           {cfg.loginSubtitle}
@@ -213,7 +213,7 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
 
       <AnimatePresence mode="wait" initial={false}>
         {isForgot ? (
-          <ForgotPasswordFlow flow={flow} roleLabel={flow.parentRole === 'teacher' ? 'Teacher' : 'Parent'} />
+          <ForgotPasswordFlow flow={flow} roleLabel="Parent" />
         ) : (
           <motion.div
             key="parent-login-fields"
@@ -222,37 +222,11 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22 }}
           >
-            <div data-rise className="mt-3.5">
-              <ParentRoleSwitch flow={flow} />
-            </div>
-
-            {flow.parentRole === 'teacher' && (
-              <div data-rise className="mt-2.5 flex flex-wrap gap-1.5">
-                {SUBJECT_TEACHER_ACCOUNTS.map((t) => {
-                  const active = flow.parentEmail.toLowerCase() === t.email.toLowerCase();
-                  return (
-                    <button
-                      key={t.subjectCode}
-                      type="button"
-                      onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                        active
-                          ? 'bg-[#181824] text-white'
-                          : 'bg-[#F4F5FB] text-[#475569] hover:text-[#181824]'
-                      }`}
-                    >
-                      {t.subjectName.replace(' Studies', '')}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            <div data-rise className="mt-3.5">
+            <div data-rise className="mt-4">
               <Field
                 flow={flow}
                 id="parent-email"
-                label={`${flow.parentRole === 'teacher' ? 'Teacher' : 'Parent'} email`}
+                label="Parent email"
                 value={flow.parentEmail}
                 type="email"
                 autoComplete="email"
@@ -317,7 +291,7 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
 
             <div data-rise className="mt-4">
               <PrimaryButton
-                label={`Log in as ${flow.parentRole === 'teacher' ? 'Teacher' : 'Parent'}`}
+                label="Log in as Parent"
                 busy={flow.loginStatus === 'loading'}
                 done={flow.loginStatus === 'ok'}
                 onClick={flow.next}
@@ -339,13 +313,13 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
       </AnimatePresence>
 
       <div data-rise className="su-form__foot">
-        School leadership?{' '}
+        School staff or leadership?{' '}
         <button
           type="button"
           className="font-bold text-[#4F46E5] cursor-pointer"
           onClick={() => flow.toggleMode('admin')}
         >
-          Admin / Super Admin →
+          Admin / Principal →
         </button>
       </div>
     </div>
@@ -395,6 +369,28 @@ function AdminLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean 
             <div data-rise className="mt-3.5">
               <AdminRoleSwitch flow={flow} />
             </div>
+
+            {flow.adminRole === 'admin' && (
+              <div data-rise className="mt-2.5 flex flex-wrap gap-1.5">
+                {SUBJECT_TEACHER_ACCOUNTS.map((t) => {
+                  const active = flow.adminEmail.toLowerCase() === t.email.toLowerCase();
+                  return (
+                    <button
+                      key={t.subjectCode}
+                      type="button"
+                      onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                        active
+                          ? 'bg-[#181824] text-white'
+                          : 'bg-[#F4F5FB] text-[#475569] hover:text-[#181824]'
+                      }`}
+                    >
+                      {t.subjectName.replace(' Studies', '')}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div data-rise className="mt-3.5">
               <Field

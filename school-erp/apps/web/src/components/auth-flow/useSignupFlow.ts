@@ -153,12 +153,12 @@ export function usePortalAuthFlow({
   }
 
   function selectSubjectTeacher(email: string, password: string) {
-    v.current.parentRole = 'teacher';
-    setParentRole('teacher');
-    v.current.parentEmail = email;
-    setParentEmail(email);
-    v.current.parentPassword = password;
-    setParentPassword(password);
+    v.current.adminRole = 'admin';
+    setAdminRole('admin');
+    v.current.adminEmail = email;
+    setAdminEmail(email);
+    v.current.adminPassword = password;
+    setAdminPassword(password);
     setErrors({});
     setLoginStatus('idle');
     v.current.loginWrong = false;
@@ -170,6 +170,8 @@ export function usePortalAuthFlow({
     const demo = ROLE_CONFIGS[next].demoEmail;
     v.current.adminEmail = demo;
     setAdminEmail(demo);
+    v.current.adminPassword = 'oakridge123';
+    setAdminPassword('oakridge123');
     setErrors({});
     setLoginStatus('idle');
     v.current.loginWrong = false;
@@ -262,7 +264,7 @@ export function usePortalAuthFlow({
 
     v.current.busy = true;
     setLoginStatus('loading');
-    const fallbackRole: PortalAuthRole = isParent ? v.current.parentRole : v.current.adminRole;
+    const fallbackRole: PortalAuthRole = isParent ? 'parent' : v.current.adminRole;
 
     logIn(emailVal, passVal, fallbackRole).then(({ ok, role: authedRole }) => {
       v.current.busy = false;
@@ -290,8 +292,8 @@ export function usePortalAuthFlow({
         v.current.adminRole = authedRole;
         setAdminRole(authedRole);
       } else {
-        v.current.parentRole = authedRole;
-        setParentRole(authedRole);
+        v.current.parentRole = 'parent';
+        setParentRole('parent');
       }
       setLoginStatus('ok');
       const fin: Finale = isParent ? 'parent' : 'admin';
