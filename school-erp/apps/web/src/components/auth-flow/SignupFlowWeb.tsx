@@ -54,7 +54,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
     const passVal = isParent ? flow.parentPassword : flow.adminPassword;
 
     return (
-      <div ref={wrapperRef} className="w-full flex justify-center px-2 py-2">
+      <div ref={wrapperRef} className="w-full flex justify-center px-2 py-3">
         <motion.div
           ref={flow.rootRef}
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -64,7 +64,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
               : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
           }
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-[420px] rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(24,24,36,0.22)] border border-slate-100 overflow-hidden"
+          className="relative w-full max-w-[420px] rounded-[24px] bg-white p-4 sm:p-6 shadow-[0_24px_60px_-24px_rgba(24,24,36,0.22)] border border-slate-100 overflow-hidden"
           role="group"
           aria-label={`${BRAND.fullName}: Parent and Admin Login`}
         >
@@ -97,8 +97,10 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                 transition={{ duration: 0.22 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <Logo />
-                  <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[11px] font-bold text-[#3730A3]">
+                  <div className="min-w-0">
+                    <Logo />
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[10.5px] sm:text-[11px] font-bold text-[#3730A3]">
                     {cfg.defaultId}
                   </span>
                 </div>
@@ -181,21 +183,21 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                         }
                       />
 
-                      <div className="flex items-center justify-between text-[12px]">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[12px]">
                         <button
                           type="button"
-                          className="flex items-center gap-2 cursor-pointer text-[#475569]"
+                          className="flex items-center gap-2 cursor-pointer text-[#475569] min-w-0"
                           onClick={() => flow.setRememberOption(!flow.rememberOption)}
                         >
-                          <span className="su-check" style={{ opacity: flow.rememberOption ? 1 : 0.3 }}>
+                          <span className="su-check shrink-0" style={{ opacity: flow.rememberOption ? 1 : 0.3 }}>
                             <Check size={11} strokeWidth={3.4} color="#fff" />
                           </span>
-                          <span className="truncate max-w-[175px]">{cfg.loginOptionLabel}</span>
+                          <span className="text-left leading-snug">{cfg.loginOptionLabel}</span>
                         </button>
                         <button
                           type="button"
                           onClick={flow.openForgotPassword}
-                          className="font-bold text-[#4F46E5] cursor-pointer shrink-0"
+                          className="font-bold text-[#4F46E5] cursor-pointer shrink-0 whitespace-nowrap ml-auto"
                         >
                           Forgot password?
                         </button>

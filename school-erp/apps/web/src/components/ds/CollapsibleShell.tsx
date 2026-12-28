@@ -235,17 +235,17 @@ export function CollapsibleShell({
 
       <div className="flex-1 min-w-0 flex flex-col">
         {!embedded && (
-          <header className="sticky top-0 z-20 h-14 border-b border-slate-200/60 bg-white/85 backdrop-blur-md px-4 sm:px-7 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+          <header className="sticky top-0 z-20 min-h-14 py-2 border-b border-slate-200/60 bg-white/85 backdrop-blur-md px-3 sm:px-7 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAECEF] bg-white text-[#09090B]"
+                className="lg:hidden flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EAECEF] bg-white text-[#09090B]"
                 aria-label="Open navigation"
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <span className="text-xs font-semibold text-zinc-500 truncate">{workspaceName}</span>
+              <span className="text-xs font-semibold text-zinc-500 truncate max-w-[160px] sm:max-w-none">{workspaceName}</span>
               <span className="hidden md:inline-block h-3.5 w-[1px] bg-zinc-200" />
               <div className="hidden md:flex items-center gap-2 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-2.5 py-1 text-xs text-zinc-400 w-56">
                 <Search className="h-3.5 w-3.5 shrink-0" />
@@ -256,12 +256,12 @@ export function CollapsibleShell({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               {onToggleEmptyState && (
                 <button
                   type="button"
                   onClick={onToggleEmptyState}
-                  className="rounded-lg border border-[#EAECEF] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-600 hover:border-[#2F5BFF] hover:text-[#2F5BFF] transition"
+                  className="hidden sm:inline-flex rounded-lg border border-[#EAECEF] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-600 hover:border-[#2F5BFF] hover:text-[#2F5BFF] transition"
                 >
                   {isEmptyState ? 'Live Data' : 'Empty State'}
                 </button>
@@ -269,7 +269,7 @@ export function CollapsibleShell({
               {headerActions}
               <button
                 type="button"
-                className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAECEF] bg-white text-zinc-600 hover:text-[#09090B] transition"
+                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EAECEF] bg-white text-zinc-600 hover:text-[#09090B] transition"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
@@ -307,7 +307,7 @@ export function CollapsibleShell({
           </div>
         )}
 
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 pt-6 pb-24 lg:pb-8 sm:px-8">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 pt-5 pb-24 lg:pb-8 sm:px-8 overflow-x-hidden">
           {children}
         </main>
 
