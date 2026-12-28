@@ -23,11 +23,11 @@
 <body>
   <div class="card">
     <h1>Kairos / Oakridge School ERP — Automated QA &amp; Security Report</h1>
-    <div>Generated: 2026-12-28T08:48:47.475Z · Target: <code>http://127.0.0.1:3100</code></div>
+    <div>Generated: 2026-12-28T09:31:40.032Z · Target: <code>http://127.0.0.1:3100</code></div>
     <div class="kpi-grid">
       <div class="kpi"><div class="lbl">Suites Run</div><div class="val">9</div></div>
-      <div class="kpi"><div class="lbl">Suites Passed</div><div class="val">8</div></div>
-      <div class="kpi"><div class="lbl">Suites Failed</div><div class="val">1</div></div>
+      <div class="kpi"><div class="lbl">Suites Passed</div><div class="val">9</div></div>
+      <div class="kpi"><div class="lbl">Suites Failed</div><div class="val">0</div></div>
       <div class="kpi"><div class="lbl">Unit + Integration Tests</div><div class="val">13/13</div></div>
       <div class="kpi"><div class="lbl">Playwright Chromium</div><div class="val">5/5</div></div>
       <div class="kpi"><div class="lbl">Max Verified VUs</div><div class="val">250 VUs</div></div>
@@ -41,47 +41,47 @@
       <tr>
         <td><strong>Unit Tests (Vitest)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>4.9s</td>
+        <td>4.1s</td>
       </tr>
       <tr>
         <td><strong>Integration Tests (Vitest)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>4.6s</td>
+        <td>4.4s</td>
       </tr>
       <tr>
         <td><strong>Functional E2E (Playwright)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>36.3s</td>
+        <td>42.1s</td>
       </tr>
       <tr>
         <td><strong>Cross-Browser (Firefox & WebKit)</strong></td>
-        <td><span class="badge failed">FAILED</span></td>
-        <td>93.3s</td>
+        <td><span class="badge passed">PASSED</span></td>
+        <td>96.1s</td>
       </tr>
       <tr>
         <td><strong>Accessibility (axe-core)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>15.5s</td>
+        <td>14.7s</td>
       </tr>
       <tr>
         <td><strong>Security Tests (Playwright)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>21.0s</td>
+        <td>19.9s</td>
       </tr>
       <tr>
         <td><strong>Dependency & ZAP Audit</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>126.9s</td>
+        <td>465.1s</td>
       </tr>
       <tr>
         <td><strong>Performance Metrics</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>12.6s</td>
+        <td>2.4s</td>
       </tr>
       <tr>
         <td><strong>Progressive Load (10-1000 VUs)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>65.5s</td>
+        <td>43.3s</td>
       </tr></tbody></table>
   </div>
 
@@ -91,102 +91,93 @@
       <tr>
         <td><code>/login</code></td>
         <td>7 ms</td>
-        <td>0 ms</td>
-        <td>389 ms</td>
-        <td>401 ms</td>
+        <td>368 ms</td>
+        <td>64 ms</td>
+        <td>331 ms</td>
         <td>7 KB</td>
       </tr>
       <tr>
         <td><code>/student</code></td>
-        <td>7 ms</td>
+        <td>6 ms</td>
         <td>0 ms</td>
-        <td>75 ms</td>
-        <td>209 ms</td>
+        <td>63 ms</td>
+        <td>147 ms</td>
         <td>9 KB</td>
       </tr>
       <tr>
         <td><code>/admin</code></td>
-        <td>7 ms</td>
+        <td>6 ms</td>
         <td>0 ms</td>
-        <td>54 ms</td>
-        <td>136 ms</td>
+        <td>43 ms</td>
+        <td>102 ms</td>
         <td>6 KB</td>
       </tr>
       <tr>
         <td><code>/super-admin</code></td>
-        <td>8 ms</td>
+        <td>7 ms</td>
         <td>0 ms</td>
-        <td>56 ms</td>
-        <td>120 ms</td>
+        <td>42 ms</td>
+        <td>83 ms</td>
         <td>8 KB</td>
       </tr>
       <tr>
         <td><code>/mobile</code></td>
-        <td>6 ms</td>
+        <td>4 ms</td>
         <td>0 ms</td>
-        <td>55 ms</td>
-        <td>71 ms</td>
+        <td>48 ms</td>
+        <td>89 ms</td>
         <td>6 KB</td>
       </tr></tbody></table>
   </div>
 
   <div class="card">
     <h2>Progressive Load Testing (Grafana k6 v2.4.0)</h2>
-    <p><strong>Circuit Breaker:</strong> Safety circuit breaker triggered after 1000 VUs (errorRate=84.76%, mem=77%)</p>
+    <p><strong>Circuit Breaker:</strong> Safety circuit breaker triggered after 500 VUs (errorRate=52.27%, mem=81%)</p>
     <table><thead><tr><th>VUs</th><th>Requests</th><th>OK / Fail</th><th>Throughput</th><th>p50 / p95 / p99</th><th>Error Rate</th><th>Host Mem</th></tr></thead><tbody>
       <tr>
         <td>10</td>
-        <td>454</td>
-        <td>454 / 0</td>
-        <td>89 req/s</td>
-        <td>5.22 / 17.9 / 41.28 ms</td>
+        <td>408</td>
+        <td>408 / 0</td>
+        <td>79 req/s</td>
+        <td>7.75 / 33 / 81.81 ms</td>
         <td>0%</td>
-        <td>74%</td>
+        <td>81%</td>
       </tr>
       <tr>
         <td>50</td>
-        <td>843</td>
-        <td>843 / 0</td>
-        <td>150 req/s</td>
-        <td>109.2 / 698.74 / 1598.17 ms</td>
+        <td>1081</td>
+        <td>1081 / 0</td>
+        <td>204 req/s</td>
+        <td>113.45 / 208.83 / 262.19 ms</td>
         <td>0%</td>
-        <td>74%</td>
+        <td>81%</td>
       </tr>
       <tr>
         <td>100</td>
-        <td>896</td>
-        <td>896 / 0</td>
-        <td>162 req/s</td>
-        <td>294.89 / 2140.3 / 2145.71 ms</td>
+        <td>1336</td>
+        <td>1336 / 0</td>
+        <td>249 req/s</td>
+        <td>277.3 / 453.12 / 574.1 ms</td>
         <td>0%</td>
-        <td>75%</td>
+        <td>82%</td>
       </tr>
       <tr>
         <td>250</td>
-        <td>1560</td>
-        <td>1560 / 0</td>
-        <td>264 req/s</td>
-        <td>729.27 / 1595.03 / 2552.04 ms</td>
+        <td>1515</td>
+        <td>1515 / 0</td>
+        <td>257 req/s</td>
+        <td>806.07 / 1871.09 / 3417.32 ms</td>
         <td>0%</td>
-        <td>76%</td>
+        <td>83%</td>
       </tr>
       <tr>
         <td>500</td>
-        <td>2055</td>
-        <td>1730 / 325</td>
-        <td>289 req/s</td>
-        <td>1119.71 / 5771.95 / 6602.23 ms</td>
-        <td>15.82%</td>
-        <td>76%</td>
-      </tr>
-      <tr>
-        <td>1000</td>
-        <td>2133</td>
-        <td>325 / 1808</td>
-        <td>241 req/s</td>
-        <td>0 / 7682.03 / 8029.47 ms</td>
-        <td>84.76%</td>
-        <td>77%</td>
+        <td>905</td>
+        <td>432 / 473</td>
+        <td>120 req/s</td>
+        <td>0 / 7001.06 / 7257.18 ms</td>
+        <td>52.27%</td>
+        <td>81%</td>
       </tr></tbody></table>
   </div>
 

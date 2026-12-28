@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T08:48:47.475Z",
+  "generatedAt": "2026-12-28T09:31:40.032Z",
   "baseUrl": "http://127.0.0.1:3100",
   "productionBuildStatus": "PASSED (next build generated 11 static pages)",
   "beforeVsAfter": {
@@ -11,8 +11,8 @@
       "zapExecuted": false
     },
     "current": {
-      "suitesPassed": 8,
-      "suitesFailed": 1,
+      "suitesPassed": 9,
+      "suitesFailed": 0,
       "prodBuild": "PASSED",
       "loadEngine": "Grafana k6 v2.4.0",
       "maxValidatedVus": 250,
@@ -21,8 +21,8 @@
   },
   "totals": {
     "suitesTotal": 9,
-    "suitesPassed": 8,
-    "suitesFailed": 1,
+    "suitesPassed": 9,
+    "suitesFailed": 0,
     "vitestTotal": 13,
     "vitestPassed": 13,
     "playwrightTotal": 5,
@@ -37,62 +37,75 @@
     "Super Admin",
     "Mobile Viewport"
   ],
+  "testingLayers": {
+    "frontendWeb": "VERIFIED (Vitest + Playwright Chromium/Firefox/WebKit + axe-core)",
+    "backendApi": "NOT IMPLEMENTED (client-side service.ts + localStorage)",
+    "database": "NOT IMPLEMENTED (localStorage keys: oakridge_school_erp_state_v1, oakridge_school_erp_auth_v1, oakridge_school_erp_meta_v1)",
+    "nativeMobileAndroid": "BLOCKED (adb/emulator installed, 0 AVDs configured on host)",
+    "nativeMobileIos": "BLOCKED (macOS + Xcode required; host is Windows)",
+    "externalServices": "MOCKED (in-app OTP 482913, mocked AI voice call simulation)"
+  },
+  "backendReadinessPlan": [
+    "Replace localStorage persistence (SchoolErpContext.tsx) with PostgreSQL + Prisma multi-tenant schema scoped by schoolId.",
+    "Replace client-side ACCOUNTS in service.ts with server-side NextAuth / JWT + bcrypt password hashing and HttpOnly cookies.",
+    "Enforce server-side RBAC middleware for Parent, Admin (Teacher), and Super Admin API routes.",
+    "Integrate real SMS/OTP (Twilio/MSG91) and AI voice webhook providers behind authenticated server endpoints."
+  ],
   "unavailableOrMocked": [
-    "OWASP ZAP 2.17.1 executed against http://127.0.0.1:3100/login (0 alert categories).",
-    "Load testing executed with Grafana k6 v2.4.0 (max verified: 250 VUs).",
-    "Native Expo React Native runner (apps/mobile) BLOCKED on host (no Android/iOS emulator running; mobile web layout verified via Playwright 320px/390px viewports).",
+    "OWASP ZAP 2.17.1 scanned /login (0 alert categories).",
+    "Load testing executed with Grafana k6 v2.4.0 (max verified frontend HTTP capacity: 250 VUs; 500/1000 VUs hit Windows TCP backlog limit).",
+    "Native Android (apps/mobile): BLOCKED (0 AVDs configured); Native iOS: BLOCKED (Windows host).",
     "SMS / AI Voice Calls use mocked in-app simulation (no paid external telephony)."
   ],
   "suites": [
     {
       "name": "Unit Tests (Vitest)",
       "status": "passed",
-      "durationMs": 4910
+      "durationMs": 4099
     },
     {
       "name": "Integration Tests (Vitest)",
       "status": "passed",
-      "durationMs": 4578
+      "durationMs": 4448
     },
     {
       "name": "Functional E2E (Playwright)",
       "status": "passed",
-      "durationMs": 36324
+      "durationMs": 42084
     },
     {
       "name": "Cross-Browser (Firefox & WebKit)",
-      "status": "failed",
-      "durationMs": 93312,
-      "error": "Command failed: npx playwright test tests/e2e/full-erp.spec.js --project=firefox --project=webkit --workers=2"
+      "status": "passed",
+      "durationMs": 96071
     },
     {
       "name": "Accessibility (axe-core)",
       "status": "passed",
-      "durationMs": 15471
+      "durationMs": 14684
     },
     {
       "name": "Security Tests (Playwright)",
       "status": "passed",
-      "durationMs": 21036
+      "durationMs": 19944
     },
     {
       "name": "Dependency & ZAP Audit",
       "status": "passed",
-      "durationMs": 126929
+      "durationMs": 465059
     },
     {
       "name": "Performance Metrics",
       "status": "passed",
-      "durationMs": 12617
+      "durationMs": 2391
     },
     {
       "name": "Progressive Load (10-1000 VUs)",
       "status": "passed",
-      "durationMs": 65516
+      "durationMs": 43331
     }
   ],
   "accessibility": {
-    "generatedAt": "2026-12-28T08:44:53.870Z",
+    "generatedAt": "2026-12-28T09:22:42.568Z",
     "routes": [
       {
         "route": "/login",
@@ -108,7 +121,7 @@
             "id": "color-contrast",
             "impact": "serious",
             "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-            "nodesCount": 1
+            "nodesCount": 3
           }
         ]
       },
@@ -223,15 +236,26 @@
     ]
   },
   "security": {
-    "generatedAt": "2026-12-28T08:47:22.456Z",
+    "generatedAt": "2026-12-28T09:30:48.404Z",
     "owaspZapExecuted": true,
     "owaspZapNote": "OWASP ZAP 2.17.1 scan completed against http://127.0.0.1:3100/login (0 alert categories).",
     "owaspZapSummary": {
-      "generatedAt": "2026-12-28T08:47:22.452Z",
-      "target": "http://127.0.0.1:3100/login",
+      "generatedAt": "2026-12-28T09:30:48.400Z",
+      "routesScanned": [
+        "/login"
+      ],
       "htmlReport": "reports/zap-report.html",
       "alertsFound": 0,
-      "alerts": []
+      "alerts": [],
+      "perRoute": [
+        {
+          "route": "/login",
+          "htmlReport": "zap-report.html",
+          "alertsFound": 0,
+          "alerts": []
+        }
+      ],
+      "backendSecurityNote": "Server-side SQLi, JWT/session-cookie tampering, and server RBAC checks are BLOCKED until a real backend API & database are implemented (currently client-side localStorage only)."
     },
     "npmAuditSummary": {
       "info": 0,
@@ -360,157 +384,143 @@
     ]
   },
   "performance": {
-    "generatedAt": "2026-12-28T08:47:34.963Z",
+    "generatedAt": "2026-12-28T09:30:50.818Z",
     "metrics": [
       {
         "route": "/login",
-        "wallMs": 411,
+        "wallMs": 337,
         "ttfbMs": 7,
-        "domContentLoadedMs": 389,
-        "loadMs": 401,
-        "fcpMs": 0,
+        "domContentLoadedMs": 64,
+        "loadMs": 331,
+        "fcpMs": 368,
         "transferSizeKb": 7
       },
       {
         "route": "/student",
-        "wallMs": 215,
-        "ttfbMs": 7,
-        "domContentLoadedMs": 75,
-        "loadMs": 209,
+        "wallMs": 151,
+        "ttfbMs": 6,
+        "domContentLoadedMs": 63,
+        "loadMs": 147,
         "fcpMs": 0,
         "transferSizeKb": 9
       },
       {
         "route": "/admin",
-        "wallMs": 145,
-        "ttfbMs": 7,
-        "domContentLoadedMs": 54,
-        "loadMs": 136,
+        "wallMs": 107,
+        "ttfbMs": 6,
+        "domContentLoadedMs": 43,
+        "loadMs": 102,
         "fcpMs": 0,
         "transferSizeKb": 6
       },
       {
         "route": "/super-admin",
-        "wallMs": 128,
-        "ttfbMs": 8,
-        "domContentLoadedMs": 56,
-        "loadMs": 120,
+        "wallMs": 87,
+        "ttfbMs": 7,
+        "domContentLoadedMs": 42,
+        "loadMs": 83,
         "fcpMs": 0,
         "transferSizeKb": 8
       },
       {
         "route": "/mobile",
-        "wallMs": 77,
-        "ttfbMs": 6,
-        "domContentLoadedMs": 55,
-        "loadMs": 71,
+        "wallMs": 92,
+        "ttfbMs": 4,
+        "domContentLoadedMs": 48,
+        "loadMs": 89,
         "fcpMs": 0,
         "transferSizeKb": 6
       }
     ]
   },
   "load": {
-    "generatedAt": "2026-12-28T08:48:40.525Z",
+    "generatedAt": "2026-12-28T09:31:33.930Z",
     "engine": "Grafana k6 v2.4.0",
     "k6ScriptPath": "tests/load/k6-progressive.js",
     "baseUrl": "http://127.0.0.1:3100",
+    "scopeNote": "Frontend static/SSR HTTP capacity only (single-node next start on Windows); authenticated backend/database capacity is NOT TESTED (no backend API yet).",
+    "bottleneckAnalysis": "0% errors from 10 to 250 VUs. Above 250 VUs (500 & 1,000 VUs), Windows Node.js single-process TCP listen backlog (default 511) and ephemeral port exhaustion cause WSAECONNREFUSED (dial tcp connectex refused).",
     "maxValidatedVus": 250,
-    "abortedReason": "Safety circuit breaker triggered after 1000 VUs (errorRate=84.76%, mem=77%)",
+    "abortedReason": "Safety circuit breaker triggered after 500 VUs (errorRate=52.27%, mem=81%)",
     "stages": [
       {
         "virtualUsers": 10,
         "durationSec": 5,
-        "requestsTotal": 454,
-        "successfulRequests": 454,
+        "requestsTotal": 408,
+        "successfulRequests": 408,
         "failedRequests": 0,
-        "throughputRps": 89,
-        "latencyP50Ms": 5.22,
-        "latencyAvgMs": 7.81,
-        "latencyP95Ms": 17.9,
-        "latencyP99Ms": 41.28,
-        "latencyMaxMs": 312.67,
+        "throughputRps": 79,
+        "latencyP50Ms": 7.75,
+        "latencyAvgMs": 12.8,
+        "latencyP95Ms": 33,
+        "latencyP99Ms": 81.81,
+        "latencyMaxMs": 188.48,
         "errorRatePct": 0,
-        "memUsedPctAfter": 74,
+        "memUsedPctAfter": 81,
         "cpuCount": 12
       },
       {
         "virtualUsers": 50,
         "durationSec": 5,
-        "requestsTotal": 843,
-        "successfulRequests": 843,
+        "requestsTotal": 1081,
+        "successfulRequests": 1081,
         "failedRequests": 0,
-        "throughputRps": 150,
-        "latencyP50Ms": 109.2,
-        "latencyAvgMs": 186.42,
-        "latencyP95Ms": 698.74,
-        "latencyP99Ms": 1598.17,
-        "latencyMaxMs": 1637.21,
+        "throughputRps": 204,
+        "latencyP50Ms": 113.45,
+        "latencyAvgMs": 121.73,
+        "latencyP95Ms": 208.83,
+        "latencyP99Ms": 262.19,
+        "latencyMaxMs": 287.32,
         "errorRatePct": 0,
-        "memUsedPctAfter": 74,
+        "memUsedPctAfter": 81,
         "cpuCount": 12
       },
       {
         "virtualUsers": 100,
         "durationSec": 5,
-        "requestsTotal": 896,
-        "successfulRequests": 896,
+        "requestsTotal": 1336,
+        "successfulRequests": 1336,
         "failedRequests": 0,
-        "throughputRps": 162,
-        "latencyP50Ms": 294.89,
-        "latencyAvgMs": 454.8,
-        "latencyP95Ms": 2140.3,
-        "latencyP99Ms": 2145.71,
-        "latencyMaxMs": 2148.64,
+        "throughputRps": 249,
+        "latencyP50Ms": 277.3,
+        "latencyAvgMs": 272.44,
+        "latencyP95Ms": 453.12,
+        "latencyP99Ms": 574.1,
+        "latencyMaxMs": 626.67,
         "errorRatePct": 0,
-        "memUsedPctAfter": 75,
+        "memUsedPctAfter": 82,
         "cpuCount": 12
       },
       {
         "virtualUsers": 250,
         "durationSec": 5,
-        "requestsTotal": 1560,
-        "successfulRequests": 1560,
+        "requestsTotal": 1515,
+        "successfulRequests": 1515,
         "failedRequests": 0,
-        "throughputRps": 264,
-        "latencyP50Ms": 729.27,
-        "latencyAvgMs": 759.75,
-        "latencyP95Ms": 1595.03,
-        "latencyP99Ms": 2552.04,
-        "latencyMaxMs": 3320.15,
+        "throughputRps": 257,
+        "latencyP50Ms": 806.07,
+        "latencyAvgMs": 790.61,
+        "latencyP95Ms": 1871.09,
+        "latencyP99Ms": 3417.32,
+        "latencyMaxMs": 3475.85,
         "errorRatePct": 0,
-        "memUsedPctAfter": 76,
+        "memUsedPctAfter": 83,
         "cpuCount": 12
       },
       {
         "virtualUsers": 500,
         "durationSec": 5,
-        "requestsTotal": 2055,
-        "successfulRequests": 1730,
-        "failedRequests": 325,
-        "throughputRps": 289,
-        "latencyP50Ms": 1119.71,
-        "latencyAvgMs": 1333.27,
-        "latencyP95Ms": 5771.95,
-        "latencyP99Ms": 6602.23,
-        "latencyMaxMs": 6679.74,
-        "errorRatePct": 15.82,
-        "memUsedPctAfter": 76,
-        "cpuCount": 12
-      },
-      {
-        "virtualUsers": 1000,
-        "durationSec": 5,
-        "requestsTotal": 2133,
-        "successfulRequests": 325,
-        "failedRequests": 1808,
-        "throughputRps": 241,
+        "requestsTotal": 905,
+        "successfulRequests": 432,
+        "failedRequests": 473,
+        "throughputRps": 120,
         "latencyP50Ms": 0,
-        "latencyAvgMs": 1001.33,
-        "latencyP95Ms": 7682.03,
-        "latencyP99Ms": 8029.47,
-        "latencyMaxMs": 8527.16,
-        "errorRatePct": 84.76,
-        "memUsedPctAfter": 77,
+        "latencyAvgMs": 2642.85,
+        "latencyP95Ms": 7001.06,
+        "latencyP99Ms": 7257.18,
+        "latencyMaxMs": 7283.86,
+        "errorRatePct": 52.27,
+        "memUsedPctAfter": 81,
         "cpuCount": 12
       }
     ]

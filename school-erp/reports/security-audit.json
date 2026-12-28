@@ -1,13 +1,24 @@
 {
-  "generatedAt": "2026-12-28T08:47:22.456Z",
+  "generatedAt": "2026-12-28T09:30:48.404Z",
   "owaspZapExecuted": true,
   "owaspZapNote": "OWASP ZAP 2.17.1 scan completed against http://127.0.0.1:3100/login (0 alert categories).",
   "owaspZapSummary": {
-    "generatedAt": "2026-12-28T08:47:22.452Z",
-    "target": "http://127.0.0.1:3100/login",
+    "generatedAt": "2026-12-28T09:30:48.400Z",
+    "routesScanned": [
+      "/login"
+    ],
     "htmlReport": "reports/zap-report.html",
     "alertsFound": 0,
-    "alerts": []
+    "alerts": [],
+    "perRoute": [
+      {
+        "route": "/login",
+        "htmlReport": "zap-report.html",
+        "alertsFound": 0,
+        "alerts": []
+      }
+    ],
+    "backendSecurityNote": "Server-side SQLi, JWT/session-cookie tampering, and server RBAC checks are BLOCKED until a real backend API & database are implemented (currently client-side localStorage only)."
   },
   "npmAuditSummary": {
     "info": 0,

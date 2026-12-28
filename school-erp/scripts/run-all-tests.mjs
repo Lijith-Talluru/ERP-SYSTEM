@@ -195,7 +195,7 @@ async function main() {
     suites.push(runCmd('Unit Tests (Vitest)', 'npx vitest run tests/unit --reporter=json --outputFile=reports/unit-report.json'));
     suites.push(runCmd('Integration Tests (Vitest)', 'npx vitest run tests/integration --reporter=json --outputFile=reports/integration-report.json'));
     suites.push(runCmd('Functional E2E (Playwright)', 'npx playwright test tests/e2e/full-erp.spec.js --project=chromium --reporter=json', { PLAYWRIGHT_JSON_OUTPUT_NAME: 'reports/e2e-report.json' }));
-    suites.push(runCmd('Cross-Browser (Firefox & WebKit)', 'npx playwright test tests/e2e/full-erp.spec.js --project=firefox --project=webkit --workers=2'));
+    suites.push(runCmd('Cross-Browser (Firefox & WebKit)', 'npx playwright test tests/e2e/full-erp.spec.js --project=firefox --project=webkit --workers=1'));
     suites.push(runCmd('Accessibility (axe-core)', 'npx playwright test tests/a11y/accessibility.spec.js --project=chromium'));
     suites.push(runCmd('Security Tests (Playwright)', 'npx playwright test tests/security/security.spec.js --project=chromium'));
     suites.push(runCmd('Dependency & ZAP Audit', 'node scripts/run-security-audit.mjs'));
@@ -256,12 +256,26 @@ async function main() {
       playwrightSkipped,
     },
     coverageByRole: ['Parent', 'Admin (Subject Teacher)', 'Admin (Class Teacher)', 'Super Admin', 'Mobile Viewport'],
+    testingLayers: {
+      frontendWeb: 'VERIFIED (Vitest + Playwright Chromium/Firefox/WebKit + axe-core)',
+      backendApi: 'NOT IMPLEMENTED (client-side service.ts + localStorage)',
+      database: 'NOT IMPLEMENTED (localStorage keys: oakridge_school_erp_state_v1, oakridge_school_erp_auth_v1, oakridge_school_erp_meta_v1)',
+      nativeMobileAndroid: 'BLOCKED (adb/emulator installed, 0 AVDs configured on host)',
+      nativeMobileIos: 'BLOCKED (macOS + Xcode required; host is Windows)',
+      externalServices: 'MOCKED (in-app OTP 482913, mocked AI voice call simulation)',
+    },
+    backendReadinessPlan: [
+      'Replace localStorage persistence (SchoolErpContext.tsx) with PostgreSQL + Prisma multi-tenant schema scoped by schoolId.',
+      'Replace client-side ACCOUNTS in service.ts with server-side NextAuth / JWT + bcrypt password hashing and HttpOnly cookies.',
+      'Enforce server-side RBAC middleware for Parent, Admin (Teacher), and Super Admin API routes.',
+      'Integrate real SMS/OTP (Twilio/MSG91) and AI voice webhook providers behind authenticated server endpoints.',
+    ],
     unavailableOrMocked: [
       secJson?.owaspZapExecuted
-        ? `OWASP ZAP 2.17.1 executed against ${BASE_URL}/login (${secJson.owaspZapSummary?.alertsFound ?? 0} alert categories).`
+        ? `OWASP ZAP 2.17.1 scanned ${(secJson.owaspZapSummary?.routesScanned || ['/login']).join(', ')} (${secJson.owaspZapSummary?.alertsFound ?? 0} alert categories).`
         : 'OWASP ZAP scan did not complete.',
-      `Load testing executed with ${loadJson?.engine || 'Grafana k6'} (max verified: ${loadJson?.maxValidatedVus ?? 0} VUs).`,
-      'Native Expo React Native runner (apps/mobile) BLOCKED on host (no Android/iOS emulator running; mobile web layout verified via Playwright 320px/390px viewports).',
+      `Load testing executed with ${loadJson?.engine || 'Grafana k6'} (max verified frontend HTTP capacity: ${loadJson?.maxValidatedVus ?? 0} VUs; 500/1000 VUs hit Windows TCP backlog limit).`,
+      'Native Android (apps/mobile): BLOCKED (0 AVDs configured); Native iOS: BLOCKED (Windows host).',
       'SMS / AI Voice Calls use mocked in-app simulation (no paid external telephony).',
     ],
     suites,

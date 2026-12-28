@@ -1,48 +1,48 @@
 {
-  "generatedAt": "2026-12-28T08:47:34.963Z",
+  "generatedAt": "2026-12-28T09:30:50.818Z",
   "metrics": [
     {
       "route": "/login",
-      "wallMs": 411,
+      "wallMs": 337,
       "ttfbMs": 7,
-      "domContentLoadedMs": 389,
-      "loadMs": 401,
-      "fcpMs": 0,
+      "domContentLoadedMs": 64,
+      "loadMs": 331,
+      "fcpMs": 368,
       "transferSizeKb": 7
     },
     {
       "route": "/student",
-      "wallMs": 215,
-      "ttfbMs": 7,
-      "domContentLoadedMs": 75,
-      "loadMs": 209,
+      "wallMs": 151,
+      "ttfbMs": 6,
+      "domContentLoadedMs": 63,
+      "loadMs": 147,
       "fcpMs": 0,
       "transferSizeKb": 9
     },
     {
       "route": "/admin",
-      "wallMs": 145,
-      "ttfbMs": 7,
-      "domContentLoadedMs": 54,
-      "loadMs": 136,
+      "wallMs": 107,
+      "ttfbMs": 6,
+      "domContentLoadedMs": 43,
+      "loadMs": 102,
       "fcpMs": 0,
       "transferSizeKb": 6
     },
     {
       "route": "/super-admin",
-      "wallMs": 128,
-      "ttfbMs": 8,
-      "domContentLoadedMs": 56,
-      "loadMs": 120,
+      "wallMs": 87,
+      "ttfbMs": 7,
+      "domContentLoadedMs": 42,
+      "loadMs": 83,
       "fcpMs": 0,
       "transferSizeKb": 8
     },
     {
       "route": "/mobile",
-      "wallMs": 77,
-      "ttfbMs": 6,
-      "domContentLoadedMs": 55,
-      "loadMs": 71,
+      "wallMs": 92,
+      "ttfbMs": 4,
+      "domContentLoadedMs": 48,
+      "loadMs": 89,
       "fcpMs": 0,
       "transferSizeKb": 6
     }

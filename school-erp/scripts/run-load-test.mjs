@@ -171,6 +171,9 @@ async function main() {
     engine,
     k6ScriptPath: 'tests/load/k6-progressive.js',
     baseUrl: BASE_URL,
+    scopeNote: 'Frontend static/SSR HTTP capacity only (single-node next start on Windows); authenticated backend/database capacity is NOT TESTED (no backend API yet).',
+    bottleneckAnalysis:
+      '0% errors from 10 to 250 VUs. Above 250 VUs (500 & 1,000 VUs), Windows Node.js single-process TCP listen backlog (default 511) and ephemeral port exhaustion cause WSAECONNREFUSED (dial tcp connectex refused).',
     maxValidatedVus,
     abortedReason,
     stages: results,

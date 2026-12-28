@@ -85,7 +85,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                   Welcome back, {resolveFlowPersona(flow).name.trim().split(/\s+/)[0] || 'there'}
                 </h2>
                 <p className="text-xs font-semibold text-[#475569]">
-                  Opening your {isParent ? 'Parent' : cfg.shortLabel} portal…
+                  Opening your {isParent ? 'Parent' : cfg.shortLabel} portalâ€¦
                 </p>
               </motion.div>
             ) : (
@@ -138,7 +138,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                               <button
                                 key={t.subjectCode}
                                 type="button"
-                                onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
+                                aria-pressed={active} onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
                                 className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                                   active
                                     ? 'bg-[#181824] text-white'
@@ -332,7 +332,7 @@ function ForgotPasswordFlow({ flow, roleLabel }: { flow: PortalAuthFlow; roleLab
       {flow.forgotStep === 'reset' && (
         <>
           <div className="text-[13px] font-semibold text-[#047857]">
-            ✓ OTP verified — set a new password
+            âœ“ OTP verified â€” set a new password
           </div>
           <Field
             flow={flow}
@@ -367,7 +367,7 @@ function ForgotPasswordFlow({ flow, roleLabel }: { flow: PortalAuthFlow; roleLab
           onClick={flow.cancelForgotPassword}
           className="text-[12.5px] font-bold text-[#4F46E5] cursor-pointer"
         >
-          ← Back to {roleLabel} login
+          â† Back to {roleLabel} login
         </button>
       </div>
     </motion.div>
@@ -511,7 +511,7 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
           className="font-bold text-[#4F46E5] cursor-pointer"
           onClick={() => flow.toggleMode('admin')}
         >
-          Admin / Super Admin →
+          Admin / Super Admin â†’
         </button>
       </div>
     </div>
@@ -570,7 +570,7 @@ function AdminLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean 
                     <button
                       key={t.subjectCode}
                       type="button"
-                      onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
+                      aria-pressed={active} onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                         active
                           ? 'bg-[#181824] text-white'
@@ -681,7 +681,7 @@ function AdminLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean 
           className="font-bold text-[#4F46E5] cursor-pointer"
           onClick={() => flow.toggleMode('parent')}
         >
-          ← Parent Login
+          â† Parent Login
         </button>
       </div>
     </div>

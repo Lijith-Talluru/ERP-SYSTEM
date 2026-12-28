@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3100';
 
-test.describe('Full ERP E2E — All Roles, Routes & Responsive Layouts', () => {
+test.describe('Full ERP E2E â€” All Roles, Routes & Responsive Layouts', () => {
   test('all routes render with zero uncaught page errors', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
@@ -18,6 +18,7 @@ test.describe('Full ERP E2E — All Roles, Routes & Responsive Layouts', () => {
   test('Parent workflow: multi-child switcher, bell alerts, PTM booking & Official Report Card PDF', async ({ page }) => {
     await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
     const passInput = page.locator('[data-part="field-parent-password"] input');
+    await passInput.click();
     await passInput.fill('oakridge123');
     await expect(passInput).toHaveValue('oakridge123');
     await passInput.press('Enter');
@@ -54,16 +55,30 @@ test.describe('Full ERP E2E — All Roles, Routes & Responsive Layouts', () => {
     await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
     await page.getByRole('tab', { name: 'Admin / Super Admin' }).first().click();
     const adminForm = page.locator('[data-form="signup"]');
-    await adminForm.getByRole('button', { name: 'Telugu' }).click();
+    const teluguButton = adminForm.getByRole('button', {
+      name: 'Telugu',
+      exact: true
+    });
+
+    await expect(teluguButton).toBeVisible();
+    await expect(teluguButton).toBeEnabled();
+    await teluguButton.click();
+    await expect(teluguButton).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Mrs. Lakshmi Devi')).toBeVisible();
 
     const adminPass = page.locator('[data-part="field-admin-password"] input');
     await adminPass.fill('telugu123');
     await adminPass.press('Enter');
-    await expect(page.getByText(/Telugu · Mrs. Lakshmi Devi/i).first()).toBeVisible({ timeout: 15000 });
-
+    await expect(
+      page.getByRole('banner').getByText(
+        /Telugu\s*\u00B7\s*Mrs\. Lakshmi Devi/i
+      )
+    ).toBeVisible({ timeout: 15000 });
     // Attendance tab + summary
-    await page.getByRole('button', { name: /Attendance/i }).first().click();
+    await page.getByRole('navigation').getByRole('button', {
+      name: 'Telugu Attendance',
+      exact: true
+    }).click();
     await page.getByRole('button', { name: /Save Telugu Attendance/i }).click();
     await expect(page.getByText(/Attendance Completed/i)).toBeVisible();
   });

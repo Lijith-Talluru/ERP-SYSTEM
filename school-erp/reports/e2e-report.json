@@ -139,7 +139,7 @@
       "specs": [],
       "suites": [
         {
-          "title": "Full ERP E2E — All Roles, Routes & Responsive Layouts",
+          "title": "Full ERP E2E â€” All Roles, Routes & Responsive Layouts",
           "file": "e2e/full-erp.spec.js",
           "line": 5,
           "column": 6,
@@ -160,12 +160,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 15125,
+                      "duration": 14889,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-28T08:42:44.178Z",
+                      "startTime": "2026-12-28T09:20:28.908Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -173,7 +173,7 @@
                   "status": "expected"
                 }
               ],
-              "id": "c032a74fd9bb33272e34-7b04efe6b18082e27a1b",
+              "id": "c032a74fd9bb33272e34-61785fd6888c318d4834",
               "file": "e2e/full-erp.spec.js",
               "line": 6,
               "column": 3
@@ -194,12 +194,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 18935,
+                      "duration": 19595,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-28T08:42:44.013Z",
+                      "startTime": "2026-12-28T09:20:28.534Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -207,7 +207,7 @@
                   "status": "expected"
                 }
               ],
-              "id": "c032a74fd9bb33272e34-199fb048c2b84688bd87",
+              "id": "c032a74fd9bb33272e34-c372f8c29e87fc2f5880",
               "file": "e2e/full-erp.spec.js",
               "line": 18,
               "column": 3
@@ -228,12 +228,12 @@
                       "workerIndex": 2,
                       "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 16230,
+                      "duration": 17105,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-28T08:42:44.043Z",
+                      "startTime": "2026-12-28T09:20:28.906Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -241,9 +241,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "c032a74fd9bb33272e34-1cb5c31d27a64411e4c3",
+              "id": "c032a74fd9bb33272e34-605a307d0e138bec63ca",
               "file": "e2e/full-erp.spec.js",
-              "line": 53,
+              "line": 54,
               "column": 3
             },
             {
@@ -262,12 +262,12 @@
                       "workerIndex": 3,
                       "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 18176,
+                      "duration": 17364,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-28T08:42:44.147Z",
+                      "startTime": "2026-12-28T09:20:29.006Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -275,9 +275,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "c032a74fd9bb33272e34-db6bccc71db2f7305e87",
+              "id": "c032a74fd9bb33272e34-bb0435c6e14640519fff",
               "file": "e2e/full-erp.spec.js",
-              "line": 71,
+              "line": 86,
               "column": 3
             },
             {
@@ -296,12 +296,12 @@
                       "workerIndex": 4,
                       "parallelIndex": 4,
                       "status": "passed",
-                      "duration": 6657,
+                      "duration": 9042,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-28T08:42:44.210Z",
+                      "startTime": "2026-12-28T09:20:29.129Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -309,9 +309,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "c032a74fd9bb33272e34-d3f8103cbb74db4827e2",
+              "id": "c032a74fd9bb33272e34-c78b92d534553109a5b9",
               "file": "e2e/full-erp.spec.js",
-              "line": 92,
+              "line": 107,
               "column": 3
             }
           ]
@@ -321,8 +321,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-28T08:42:40.891Z",
-    "duration": 24855.157,
+    "startTime": "2026-12-28T09:20:25.865Z",
+    "duration": 26752.202,
     "expected": 5,
     "skipped": 0,
     "unexpected": 0,

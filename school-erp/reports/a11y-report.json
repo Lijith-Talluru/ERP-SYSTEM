@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T08:44:53.870Z",
+  "generatedAt": "2026-12-28T09:22:42.568Z",
   "routes": [
     {
       "route": "/login",
@@ -15,7 +15,7 @@
           "id": "color-contrast",
           "impact": "serious",
           "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "nodesCount": 1
+          "nodesCount": 3
         }
       ]
     },

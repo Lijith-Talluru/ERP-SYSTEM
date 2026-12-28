@@ -10,12 +10,27 @@ const ZAP_JSON = path.join(REPORTS_DIR, 'zap-report.json');
 const ZAP_DIR = 'C:\\Program Files\\ZAP\\Zed Attack Proxy';
 const ZAP_BAT = path.join(ZAP_DIR, 'zap.bat');
 
+const SCAN_ROUTES = ['/login', '/student', '/admin', '/super-admin', '/mobile'];
+
+function parseZapAlerts(html) {
+  const alerts = [];
+  const rowRegex = /<tr[^>]*>\s*<td[^>]*class="risk-(\d)"[^>]*>([^<]+)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>(\d+)<\/td>/gi;
+  let match;
+  while ((match = rowRegex.exec(html)) !== null) {
+    alerts.push({
+      risk: match[2].trim(),
+      name: match[3].replace(/<[^>]+>/g, '').trim(),
+      instances: Number(match[4]),
+    });
+  }
+  return alerts;
+}
+
 function runZapQuickScan() {
   if (!fs.existsSync(ZAP_BAT)) {
     return { executed: false, reason: 'OWASP ZAP executable not found at ' + ZAP_BAT };
   }
   try {
-    // Verify server is reachable before scanning
     execSync(`node -e "fetch('${BASE_URL}/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"`, {
       stdio: 'ignore',
     });
@@ -23,39 +38,39 @@ function runZapQuickScan() {
     return { executed: false, reason: `Target ${BASE_URL} not reachable for ZAP quick scan` };
   }
 
-  console.log(`[ZAP] Running OWASP ZAP 2.17.1 quick scan against ${BASE_URL}...`);
-  try {
-    execFileSync(
-      'java',
-      ['-Xmx512m', '-jar', 'zap-2.17.1.jar', '-cmd', '-silent', '-quickurl', `${BASE_URL}/login`, '-quickout', ZAP_HTML, '-quickprogress'],
-      { cwd: ZAP_DIR, stdio: 'inherit', timeout: 120000 }
-    );
-  } catch (err) {
-    console.warn('[ZAP] Scan exited with warning/code:', err.message);
+  console.log(`[ZAP] Running OWASP ZAP 2.17.1 quick scan across ${SCAN_ROUTES.join(', ')}...`);
+  const routeResults = [];
+  for (const route of SCAN_ROUTES) {
+    const outFile = route === '/login' ? ZAP_HTML : path.join(REPORTS_DIR, `zap-${route.replace(/\//g, '') || 'root'}.html`);
+    try {
+      execFileSync(
+        'java',
+        ['-Xmx512m', '-jar', 'zap-2.17.1.jar', '-cmd', '-silent', '-quickurl', `${BASE_URL}${route}`, '-quickout', outFile],
+        { cwd: ZAP_DIR, stdio: 'pipe', timeout: 90000 }
+      );
+    } catch (err) {
+      console.warn(`[ZAP] ${route} exited with warning:`, err.message);
+    }
+    if (fs.existsSync(outFile)) {
+      const alerts = parseZapAlerts(fs.readFileSync(outFile, 'utf8'));
+      routeResults.push({ route, htmlReport: path.basename(outFile), alertsFound: alerts.length, alerts });
+    }
   }
 
-  if (!fs.existsSync(ZAP_HTML)) {
-    return { executed: false, reason: 'ZAP scan did not produce zap-report.html' };
+  if (routeResults.length === 0) {
+    return { executed: false, reason: 'ZAP scan did not produce any HTML report' };
   }
 
-  const html = fs.readFileSync(ZAP_HTML, 'utf8');
-  const extractAlerts = [];
-  const rowRegex = /<tr[^>]*>\s*<td[^>]*class="risk-(\d)"[^>]*>([^<]+)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>(\d+)<\/td>/gi;
-  let match;
-  while ((match = rowRegex.exec(html)) !== null) {
-    extractAlerts.push({
-      risk: match[2].trim(),
-      name: match[3].replace(/<[^>]+>/g, '').trim(),
-      instances: Number(match[4]),
-    });
-  }
-
+  const allAlerts = routeResults.flatMap((r) => r.alerts.map((a) => ({ route: r.route, ...a })));
   const zapSummary = {
     generatedAt: new Date().toISOString(),
-    target: `${BASE_URL}/login`,
+    routesScanned: routeResults.map((r) => r.route),
     htmlReport: 'reports/zap-report.html',
-    alertsFound: extractAlerts.length,
-    alerts: extractAlerts,
+    alertsFound: allAlerts.length,
+    alerts: allAlerts,
+    perRoute: routeResults,
+    backendSecurityNote:
+      'Server-side SQLi, JWT/session-cookie tampering, and server RBAC checks are BLOCKED until a real backend API & database are implemented (currently client-side localStorage only).',
   };
   fs.writeFileSync(ZAP_JSON, JSON.stringify(zapSummary, null, 2));
   return { executed: true, summary: zapSummary };
