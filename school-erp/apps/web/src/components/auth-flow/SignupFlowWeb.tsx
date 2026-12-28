@@ -54,7 +54,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
     const passVal = isParent ? flow.parentPassword : flow.adminPassword;
 
     return (
-      <div ref={wrapperRef} className="w-full flex justify-center px-2 py-3">
+      <div ref={wrapperRef} className="w-full flex justify-center py-2">
         <motion.div
           ref={flow.rootRef}
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -183,7 +183,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                         }
                       />
 
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[12px]">
+                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between text-[12px]">
                         <button
                           type="button"
                           className="flex items-center gap-2 cursor-pointer text-[#475569] min-w-0"
@@ -197,7 +197,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                         <button
                           type="button"
                           onClick={flow.openForgotPassword}
-                          className="font-bold text-[#4F46E5] cursor-pointer shrink-0 whitespace-nowrap ml-auto"
+                          className="font-bold text-[#4F46E5] cursor-pointer shrink-0 whitespace-nowrap"
                         >
                           Forgot password?
                         </button>
