@@ -15,6 +15,7 @@ import {
   MessageSquareText,
   PhoneCall,
   Plus,
+  Search,
   Send,
   ShieldCheck,
   Trash2,
@@ -52,6 +53,12 @@ type SuperNavId =
 export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolean }) {
   const {
     state,
+    resultPipeline,
+    teacherAssignments,
+    teacherAttendance,
+    setTeacherAttendanceStatus,
+    publishAllClassResults,
+    addHomework,
     recordFeePayment,
     addBranch,
     toggleBranchStatus,
@@ -67,6 +74,9 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
   const [isEmpty, setIsEmpty] = useState(false);
   const [activeNav, setActiveNav] = useState<SuperNavId>('overview');
   const [reqFilter, setReqFilter] = useState<'all' | 'teacher' | 'student' | 'concerns'>('all');
+  const [studentSearch, setStudentSearch] = useState('');
+  const [noticeTitle, setNoticeTitle] = useState('');
+  const [noticeBody, setNoticeBody] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<string | null>(null);
   const showToast = (msg: string) => {
@@ -103,11 +113,11 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
     { id: 'assign-teachers', label: 'Assign Teachers (1–10)', icon: <Users className="h-4 w-4" />, badge: '30' },
     { id: 'fees', label: 'Fee Management', icon: <CreditCard className="h-4 w-4" /> },
     { id: 'timetable', label: 'Timetable Management', icon: <Clock className="h-4 w-4" /> },
-    { id: 'students', label: 'Student Management', icon: <Users className="h-4 w-4" />, badge: String(state.students.length) },
+    { id: 'students', label: 'Student Global Search', icon: <Search className="h-4 w-4" />, badge: String(state.students.length) },
     { id: 'school', label: 'School Management', icon: <Building className="h-4 w-4" />, badge: String(state.branches.length) },
     { id: 'staff', label: 'Staff Management', icon: <UserPlus className="h-4 w-4" />, badge: String(state.staff.length) },
-    { id: 'attendance', label: 'Attendance Management', icon: <CalendarCheck2 className="h-4 w-4" /> },
-    { id: 'exams', label: 'Examination Management', icon: <BookOpenCheck className="h-4 w-4" /> },
+    { id: 'attendance', label: 'Teacher Attendance', icon: <CalendarCheck2 className="h-4 w-4" /> },
+    { id: 'exams', label: 'Publish Class Results', icon: <BookOpenCheck className="h-4 w-4" /> },
     { id: 'reports', label: 'Reports & Analytics', icon: <BarChart3 className="h-4 w-4" /> },
     { id: 'calendar', label: 'Holidays & Calendar', icon: <CalendarDays className="h-4 w-4" /> },
   ];
@@ -183,9 +193,9 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
 
   return (
     <CollapsibleShell
-      roleLabel="Super Admin"
-      workspaceName="School Group Control Plane"
-      userName="Dr. Kavita"
+      roleLabel="Principal · Super Admin"
+      workspaceName="Principal Command & School Control"
+      userName="Dr. Vikram Rao"
       userSubtitle="Principal & Super Admin"
       navItems={superAdminNav}
       activeNavId={activeNav}
@@ -337,6 +347,50 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
           </section>
 
           <aside className="space-y-6 xl:col-span-4">
+            <div className="swiss-card p-5 space-y-3">
+              <h2 className="text-sm font-bold text-[#09090B]">Principal Notice Broadcast</h2>
+              <p className="text-xs text-zinc-500">Send an official circular to all Parents &amp; Teachers.</p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!noticeTitle.trim() || !noticeBody.trim()) return;
+                  addHomework({
+                    classKey: 'ALL',
+                    subjectCode: 'PRINCIPAL',
+                    subjectName: 'Principal Circular',
+                    title: noticeTitle.trim(),
+                    description: noticeBody.trim(),
+                    dueDate: new Date().toISOString().slice(0, 10),
+                    postedBy: 'Dr. Vikram Rao (Principal)',
+                  });
+                  setNoticeTitle('');
+                  setNoticeBody('');
+                  showToast('Principal circular broadcast to all portals.');
+                }}
+                className="space-y-2"
+              >
+                <input
+                  value={noticeTitle}
+                  onChange={(e) => setNoticeTitle(e.target.value)}
+                  placeholder="Circular title (e.g., Annual Day Rehearsal)"
+                  className="w-full rounded-lg border border-[#EAECEF] px-3 py-2 text-xs outline-none focus:border-[#2F5BFF]"
+                />
+                <textarea
+                  rows={2}
+                  value={noticeBody}
+                  onChange={(e) => setNoticeBody(e.target.value)}
+                  placeholder="Official announcement details..."
+                  className="w-full rounded-lg border border-[#EAECEF] px-3 py-2 text-xs outline-none focus:border-[#2F5BFF]"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#181824] px-3 py-2 text-xs font-bold text-white hover:bg-[#2F5BFF] transition"
+                >
+                  <Send className="h-3.5 w-3.5" /> Broadcast Circular
+                </button>
+              </form>
+            </div>
+
             <div className="swiss-card p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-[#09090B]">Pending Requests &amp; Leaves</h2>
@@ -738,16 +792,209 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
         </section>
       )}
 
-      {/* STUDENTS / ATTENDANCE / EXAMS */}
-      {(activeNav === 'students' || activeNav === 'attendance' || activeNav === 'exams') && (
+      {/* TEACHER ATTENDANCE PRIORITY */}
+      {activeNav === 'attendance' && (
         <section className="swiss-card overflow-hidden">
-          <div className="border-b border-[#EAECEF] px-6 py-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#09090B]">
-              {activeNav === 'exams' ? 'Published Examination Results' : 'School-Wide Student & Attendance Roster'}
-            </h2>
+          <div className="border-b border-[#EAECEF] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-[#09090B]">Faculty &amp; Teacher Attendance (Principal Priority)</h2>
+              <p className="text-xs text-zinc-500">Mark daily attendance for subject &amp; class teachers</p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">
+                Present: {teacherAssignments.filter((t) => (teacherAttendance[t.email] ?? 'present') === 'present').length}
+              </span>
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700">
+                Late: {teacherAssignments.filter((t) => teacherAttendance[t.email] === 'late').length}
+              </span>
+              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-rose-700">
+                Absent: {teacherAssignments.filter((t) => teacherAttendance[t.email] === 'absent').length}
+              </span>
+            </div>
           </div>
           <div className="overflow-x-auto">
-            {activeNav === 'exams' ? (
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#FAFAFC] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <tr>
+                  <th className="px-6 py-3">Teacher</th>
+                  <th className="px-4 py-3">Subject &amp; Class Teacher</th>
+                  <th className="px-4 py-3">Assigned Classes</th>
+                  <th className="px-4 py-3 text-right">Attendance Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAECEF]">
+                {teacherAssignments.map((t) => {
+                  const status = teacherAttendance[t.email] ?? 'present';
+                  return (
+                    <tr key={t.email}>
+                      <td className="px-6 py-3.5">
+                        <div className="font-bold text-[#09090B]">{t.name}</div>
+                        <div className="text-xs text-zinc-500">{t.email}</div>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs font-semibold text-zinc-700">
+                        {t.subjectName}
+                        {t.classTeacherOf && (
+                          <span className="ml-1.5 rounded bg-[#EEF0FF] px-1.5 py-0.5 text-[10px] font-bold text-[#3730A3]">
+                            CT: {t.classTeacherOf}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-xs text-zinc-500">
+                        {t.assignedClasses.length} classes
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="inline-flex rounded-lg border border-[#EAECEF] bg-[#FAFAFC] p-0.5">
+                          {(['present', 'late', 'absent'] as const).map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={() => {
+                                setTeacherAttendanceStatus(t.email, st);
+                                showToast(`${t.name} marked ${st}.`);
+                              }}
+                              className={`rounded-md px-2.5 py-1 text-[11px] font-bold capitalize transition ${
+                                status === st
+                                  ? st === 'present'
+                                    ? 'bg-emerald-600 text-white'
+                                    : st === 'late'
+                                      ? 'bg-amber-500 text-white'
+                                      : 'bg-rose-600 text-white'
+                                  : 'text-zinc-600 hover:text-zinc-900'
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* STUDENT GLOBAL SEARCH */}
+      {activeNav === 'students' && (
+        <section className="swiss-card overflow-hidden">
+          <div className="border-b border-[#EAECEF] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-[#09090B]">Student Global Search (Grades 1–10)</h2>
+              <p className="text-xs text-zinc-500">Search any student across all sections to inspect attendance, marks &amp; parent details</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg border border-[#EAECEF] bg-[#FAFAFC] px-3 py-1.5 min-w-[260px]">
+              <Search className="h-3.5 w-3.5 text-zinc-400" />
+              <input
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="Search name, roll no, grade or parent..."
+                className="w-full bg-transparent text-xs font-medium outline-none"
+              />
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#FAFAFC] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <tr>
+                  <th className="px-6 py-3">Student</th>
+                  <th className="px-4 py-3">Class</th>
+                  <th className="px-4 py-3">Parent &amp; Phone</th>
+                  <th className="px-4 py-3">Attendance %</th>
+                  <th className="px-4 py-3">Avg Score</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAECEF]">
+                {state.students
+                  .filter((s) => {
+                    const q = studentSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      s.name.toLowerCase().includes(q) ||
+                      s.rollNumber.toLowerCase().includes(q) ||
+                      `${s.className} ${s.section}`.toLowerCase().includes(q) ||
+                      s.parentName.toLowerCase().includes(q) ||
+                      s.parentPhone.toLowerCase().includes(q)
+                    );
+                  })
+                  .slice(0, 40)
+                  .map((s) => {
+                    const sa = computeAttendanceSummary(state.attendance, s.id);
+                    const ss = computeScoreAverage(state.testResults, s.id);
+                    return (
+                      <tr key={s.id} className="hover:bg-[#FAFAFC]">
+                        <td className="px-6 py-3">
+                          <div className="font-bold text-[#09090B]">{s.name}</div>
+                          <div className="font-mono text-[11px] text-zinc-400">{s.rollNumber}</div>
+                        </td>
+                        <td className="px-4 py-3 text-xs font-semibold">{s.className} · {s.section}</td>
+                        <td className="px-4 py-3 text-xs text-zinc-600">
+                          <div className="font-semibold text-[#09090B]">{s.parentName}</div>
+                          <div>{s.parentPhone}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusBadge
+                            label={`${sa.percentage}%`}
+                            tone={sa.percentage >= 75 ? 'eligible' : sa.percentage >= 50 ? 'review' : 'ineligible'}
+                          />
+                        </td>
+                        <td className="px-4 py-3 text-xs font-extrabold">{ss.averagePct}% ({ss.grade})</td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* PUBLISH CLASS RESULTS & EXAMS */}
+      {activeNav === 'exams' && (
+        <div className="space-y-6">
+          <section className="swiss-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-[#09090B]">3-Stage Class Results Pipeline (Principal Final Publish)</h2>
+                <p className="text-xs text-zinc-500">
+                  Subject Teachers enter marks &rarr; Class Teacher submits class results &rarr; Principal publishes all results together
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  publishAllClassResults('Dr. Vikram Rao (Principal)');
+                  showToast('All verified class results published to Parent Portals!');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#181824] px-4 py-2 text-xs font-bold text-white hover:bg-[#2F5BFF] transition"
+              >
+                <BookOpenCheck className="h-3.5 w-3.5" /> Publish All Class Results
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {Object.entries(resultPipeline).map(([cls, pipe]) => (
+                <div key={cls} className="rounded-xl border border-[#EAECEF] bg-[#FAFAFC] p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#09090B]">{cls}</span>
+                    <StatusBadge
+                      label={pipe.adminPublished ? 'Published' : pipe.classTeacherSubmitted ? 'Ready for Principal' : 'In Progress'}
+                      tone={pipe.adminPublished ? 'eligible' : pipe.classTeacherSubmitted ? 'review' : 'ineligible'}
+                    />
+                  </div>
+                  <div className="text-[11px] text-zinc-500">
+                    Subjects submitted: <strong>{pipe.subjectsSubmitted.length}/6</strong> · Class Teacher:{' '}
+                    <strong>{pipe.classTeacherSubmitted ? 'Submitted' : 'Pending'}</strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="swiss-card overflow-hidden">
+            <div className="border-b border-[#EAECEF] px-6 py-4 flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#09090B]">Examination Results Ledger</h2>
+            </div>
+            <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#FAFAFC] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   <tr>
@@ -772,34 +1019,9 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
                   })}
                 </tbody>
               </table>
-            ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#FAFAFC] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <tr>
-                    <th className="px-6 py-3">Student</th>
-                    <th className="px-4 py-3">Class</th>
-                    <th className="px-4 py-3">Attendance %</th>
-                    <th className="px-4 py-3">Avg Score</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EAECEF]">
-                  {state.students.map((s) => {
-                    const sa = computeAttendanceSummary(state.attendance, s.id);
-                    const ss = computeScoreAverage(state.testResults, s.id);
-                    return (
-                      <tr key={s.id}>
-                        <td className="px-6 py-3"><div className="font-bold">{s.name}</div><div className="font-mono text-[11px] text-zinc-400">{s.rollNumber}</div></td>
-                        <td className="px-4 py-3 text-xs">{s.className} · {s.section}</td>
-                        <td className="px-4 py-3"><StatusBadge label={`${sa.percentage}%`} tone={sa.percentage >= 75 ? 'eligible' : sa.percentage >= 50 ? 'review' : 'ineligible'} /></td>
-                        <td className="px-4 py-3 text-xs font-extrabold">{ss.averagePct}% ({ss.grade})</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        </div>
       )}
 
       {/* SCHOOL MANAGEMENT */}

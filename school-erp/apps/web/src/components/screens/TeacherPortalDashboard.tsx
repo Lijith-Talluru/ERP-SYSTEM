@@ -178,12 +178,12 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
       reason: selfReason.trim(),
     });
     setSelfReason('');
-    showToast('Leave request sent to Admin / Super Admin.');
+    showToast('Leave request sent to Principal (Super Admin).');
   };
 
   return (
     <CollapsibleShell
-      roleLabel="Teacher Portal"
+      roleLabel="Admin · Teacher Portal"
       workspaceName={`${currentTeacher.subjectName} · ${currentTeacher.name}`}
       userName={currentTeacher.name}
       userSubtitle={

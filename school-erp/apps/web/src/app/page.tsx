@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { StudentWebHome } from '@/components/screens/StudentWebHome';
 import { SuperAdminWebDashboard } from '@/components/screens/SuperAdminWebDashboard';
-import { TeacherAdminWebDashboard } from '@/components/screens/TeacherAdminWebDashboard';
 import { TeacherPortalDashboard } from '@/components/screens/TeacherPortalDashboard';
 import { useSchoolErp } from '@/lib/SchoolErpContext';
 
@@ -35,8 +34,7 @@ export default function HomePage() {
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
     >
       {(authUser.role === 'student' || authUser.role === 'parent') && <StudentWebHome />}
-      {authUser.role === 'teacher' && <TeacherPortalDashboard />}
-      {authUser.role === 'admin' && <TeacherAdminWebDashboard />}
+      {(authUser.role === 'teacher' || authUser.role === 'admin') && <TeacherPortalDashboard />}
       {authUser.role === 'super_admin' && <SuperAdminWebDashboard />}
     </motion.div>
   );

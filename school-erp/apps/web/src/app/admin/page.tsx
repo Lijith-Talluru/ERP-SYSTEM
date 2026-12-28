@@ -1,5 +1,5 @@
-import { TeacherAdminWebDashboard } from '@/components/screens/TeacherAdminWebDashboard';
+import { TeacherPortalDashboard } from '@/components/screens/TeacherPortalDashboard';
 
 export default function AdminPage() {
-  return <TeacherAdminWebDashboard />;
+  return <TeacherPortalDashboard />;
 }

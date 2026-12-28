@@ -28,7 +28,7 @@ export function Logo() {
 export function ModeSwitch({ flow }: { flow: PortalAuthFlow }) {
   const opts: { id: PortalMode; label: string }[] = [
     { id: 'parent', label: 'Parent / Teacher' },
-    { id: 'admin', label: 'Admin / Super Admin' },
+    { id: 'admin', label: 'Admin / Principal' },
   ];
   return (
     <div className="su-switch" role="tablist" aria-label="Portal login mode">
@@ -95,8 +95,8 @@ export function ParentRoleSwitch({ flow }: { flow: PortalAuthFlow }) {
 
 export function AdminRoleSwitch({ flow }: { flow: PortalAuthFlow }) {
   const opts: { id: AdminSubRole; label: string }[] = [
-    { id: 'admin', label: 'Admin' },
-    { id: 'super_admin', label: 'Super Admin' },
+    { id: 'admin', label: 'Admin (Teacher)' },
+    { id: 'super_admin', label: 'Principal' },
   ];
   return (
     <div

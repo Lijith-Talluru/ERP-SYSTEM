@@ -1029,7 +1029,7 @@ export function StudentWebHome({
                   </h2>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {homeworkList
-                      .filter((hw) => hw.classKey === `${student.className} · ${student.section}`)
+                      .filter((hw) => hw.classKey === 'ALL' || hw.classKey === `${student.className} · ${student.section}`)
                       .map((hw) => (
                         <div key={hw.id} className="rounded-2xl bg-white/90 p-4 border border-white space-y-1.5 text-xs">
                           <div className="flex items-center justify-between gap-2">
