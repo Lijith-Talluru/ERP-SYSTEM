@@ -193,10 +193,10 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
 
   return (
     <CollapsibleShell
-      roleLabel="Principal · Super Admin"
-      workspaceName="Principal Command & School Control"
+      roleLabel="Super Admin"
+      workspaceName="Super Admin Control Plane"
       userName="Dr. Vikram Rao"
-      userSubtitle="Principal & Super Admin"
+      userSubtitle="Super Admin · School Head"
       navItems={superAdminNav}
       activeNavId={activeNav}
       onSelectNav={(id) => setActiveNav(id as SuperNavId)}
@@ -348,7 +348,7 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
 
           <aside className="space-y-6 xl:col-span-4">
             <div className="swiss-card p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[#09090B]">Principal Notice Broadcast</h2>
+              <h2 className="text-sm font-bold text-[#09090B]">Super Admin Notice Broadcast</h2>
               <p className="text-xs text-zinc-500">Send an official circular to all Parents &amp; Teachers.</p>
               <form
                 onSubmit={(e) => {
@@ -361,11 +361,11 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
                     title: noticeTitle.trim(),
                     description: noticeBody.trim(),
                     dueDate: new Date().toISOString().slice(0, 10),
-                    postedBy: 'Dr. Vikram Rao (Principal)',
+                    postedBy: 'Dr. Vikram Rao (Super Admin)',
                   });
                   setNoticeTitle('');
                   setNoticeBody('');
-                  showToast('Principal circular broadcast to all portals.');
+                  showToast('Super Admin circular broadcast to all portals.');
                 }}
                 className="space-y-2"
               >
@@ -797,7 +797,7 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
         <section className="swiss-card overflow-hidden">
           <div className="border-b border-[#EAECEF] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-[#09090B]">Faculty &amp; Teacher Attendance (Principal Priority)</h2>
+              <h2 className="text-sm font-bold text-[#09090B]">Faculty &amp; Teacher Attendance (Super Admin Priority)</h2>
               <p className="text-xs text-zinc-500">Mark daily attendance for subject &amp; class teachers</p>
             </div>
             <div className="flex items-center gap-2 text-xs font-bold">
@@ -967,15 +967,15 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
           <section className="swiss-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-[#09090B]">3-Stage Class Results Pipeline (Principal Final Publish)</h2>
+                <h2 className="text-sm font-bold text-[#09090B]">3-Stage Class Results Pipeline (Super Admin Final Publish)</h2>
                 <p className="text-xs text-zinc-500">
-                  Subject Teachers enter marks &rarr; Class Teacher submits class results &rarr; Principal publishes all results together
+                  Subject Teachers enter marks &rarr; Class Teacher submits class results &rarr; Super Admin publishes all results together
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  publishAllClassResults('Dr. Vikram Rao (Principal)');
+                  publishAllClassResults('Dr. Vikram Rao (Super Admin)');
                   showToast('All verified class results published to Parent Portals!');
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#181824] px-4 py-2 text-xs font-bold text-white hover:bg-[#2F5BFF] transition"
@@ -989,7 +989,7 @@ export function SuperAdminWebDashboard({ embedded = false }: { embedded?: boolea
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#09090B]">{cls}</span>
                     <StatusBadge
-                      label={pipe.adminPublished ? 'Published' : pipe.classTeacherSubmitted ? 'Ready for Principal' : 'In Progress'}
+                      label={pipe.adminPublished ? 'Published' : pipe.classTeacherSubmitted ? 'Ready for Super Admin' : 'In Progress'}
                       tone={pipe.adminPublished ? 'eligible' : pipe.classTeacherSubmitted ? 'review' : 'ineligible'}
                     />
                   </div>

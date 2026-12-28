@@ -190,7 +190,7 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
       reason: selfReason.trim(),
     });
     setSelfReason('');
-    showToast('Leave request sent to Principal (Super Admin).');
+    showToast('Leave request sent to Super Admin.');
   };
 
   return (
