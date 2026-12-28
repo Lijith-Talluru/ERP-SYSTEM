@@ -53,135 +53,165 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
     const passVal = isParent ? flow.parentPassword : flow.adminPassword;
 
     return (
-      <div ref={wrapperRef} className="w-full flex justify-center px-1 py-2">
+      <div ref={wrapperRef} className="w-full flex justify-center px-2 py-2">
         <motion.div
           ref={flow.rootRef}
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={
             flow.leaving
-              ? { opacity: 0, scale: 0.965, y: -12, filter: 'blur(6px)' }
+              ? { opacity: 0, scale: 0.96, y: -12, filter: 'blur(6px)' }
               : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
           }
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-[420px] rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(24,24,36,0.22)] border border-slate-100"
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full max-w-[420px] rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(24,24,36,0.22)] border border-slate-100 overflow-hidden"
           role="group"
           aria-label={`${BRAND.fullName}: Parent and Admin Login`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <Logo />
-            <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[11px] font-bold text-[#3730A3]">
-              {cfg.defaultId}
-            </span>
-          </div>
-
-          <div className="mt-5">
-            <h1 className="su-display text-[26px] leading-[32px] font-bold text-[#181824]">
-              {isForgot ? 'Reset password' : isParent ? 'Parent Portal' : `${cfg.shortLabel} Console`}
-            </h1>
-            <p className="mt-1 text-[13px] text-[#475569]">{cfg.loginSubtitle}</p>
-          </div>
-
-          <div className="mt-4">
-            <ModeSwitch flow={flow} />
-          </div>
-
           <AnimatePresence mode="wait" initial={false}>
-            {isForgot ? (
-              <ForgotPasswordFlow flow={flow} roleLabel={isParent ? 'Parent' : cfg.shortLabel} />
+            {flow.finale ? (
+              <motion.div
+                key="mobile-finale"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="py-10 text-center space-y-3"
+              >
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#181824] text-white">
+                  <Check size={22} strokeWidth={2.8} />
+                </div>
+                <h2 className="su-display text-2xl font-bold text-[#181824]">Welcome back</h2>
+                <p className="text-xs font-semibold text-[#475569]">
+                  Opening your {isParent ? 'Parent' : cfg.shortLabel} portal…
+                </p>
+              </motion.div>
             ) : (
               <motion.div
-                key={`mobile-${flow.mode}-${flow.adminRole}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="mt-3.5 space-y-3"
+                key="mobile-form"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
               >
-                {!isParent && <AdminRoleSwitch flow={flow} />}
-
-                {!isParent && flow.adminRole === 'admin' && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {SUBJECT_TEACHER_ACCOUNTS.map((t) => {
-                      const active = flow.adminEmail.toLowerCase() === t.email.toLowerCase();
-                      return (
-                        <button
-                          key={t.subjectCode}
-                          type="button"
-                          onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                            active
-                              ? 'bg-[#181824] text-white'
-                              : 'bg-[#F4F5FB] text-[#475569] hover:text-[#181824]'
-                          }`}
-                        >
-                          {t.subjectName.replace(' Studies', '')}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <Field
-                  flow={flow}
-                  id={emailField}
-                  label={isParent ? 'Parent email' : `${cfg.shortLabel} email`}
-                  value={emailVal}
-                  type="email"
-                  autoComplete="email"
-                  error={flow.errors[emailField]}
-                />
-
-                <Field
-                  flow={flow}
-                  id={passField}
-                  label="Password"
-                  value={passVal}
-                  secret={!flow.showPassword}
-                  autoComplete="current-password"
-                  error={flow.errors[passField] ?? (wrong ? 'Incorrect password (try oakridge123)' : undefined)}
-                  right={
-                    <button
-                      type="button"
-                      className="su-icon-btn"
-                      aria-label={flow.showPassword ? 'Hide password' : 'Show password'}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={flow.toggleShowPassword}
-                    >
-                      {flow.showPassword ? <EyeOff size={18} strokeWidth={2.1} /> : <Eye size={18} strokeWidth={2.1} />}
-                    </button>
-                  }
-                />
-
-                <div className="flex items-center justify-between text-[12px]">
-                  <button
-                    type="button"
-                    className="flex items-center gap-2 cursor-pointer text-[#475569]"
-                    onClick={() => flow.setRememberOption(!flow.rememberOption)}
-                  >
-                    <span className="su-check" style={{ opacity: flow.rememberOption ? 1 : 0.3 }}>
-                      <Check size={11} strokeWidth={3.4} color="#fff" />
-                    </span>
-                    <span className="truncate max-w-[175px]">{cfg.loginOptionLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={flow.openForgotPassword}
-                    className="font-bold text-[#4F46E5] cursor-pointer shrink-0"
-                  >
-                    Forgot password?
-                  </button>
+                <div className="flex items-center justify-between gap-2">
+                  <Logo />
+                  <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 text-[11px] font-bold text-[#3730A3]">
+                    {cfg.defaultId}
+                  </span>
                 </div>
 
-                <PrimaryButton
-                  label={isParent ? 'Log in as Parent' : `Log in as ${cfg.shortLabel}`}
-                  busy={flow.loginStatus === 'loading'}
-                  done={flow.loginStatus === 'ok'}
-                  onClick={flow.next}
-                  icon={<ArrowRight size={17} strokeWidth={2.4} />}
-                />
+                <div className="mt-5">
+                  <h1 className="su-display text-[26px] leading-[32px] font-bold text-[#181824]">
+                    {isForgot ? 'Reset password' : isParent ? 'Parent Portal' : `${cfg.shortLabel} Console`}
+                  </h1>
+                  <p className="mt-1 text-[13px] text-[#475569]">{cfg.loginSubtitle}</p>
+                </div>
 
-                <button type="button" className="su-btn--ghost w-full" onClick={flow.next}>
-                  <Fingerprint size={18} strokeWidth={2.1} /> {cfg.ssoLabel}
-                </button>
+                <div className="mt-4">
+                  <ModeSwitch flow={flow} />
+                </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  {isForgot ? (
+                    <ForgotPasswordFlow flow={flow} roleLabel={isParent ? 'Parent' : cfg.shortLabel} />
+                  ) : (
+                    <motion.div
+                      key={`mobile-${flow.mode}-${flow.adminRole}`}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="mt-3.5 space-y-3"
+                    >
+                      {!isParent && <AdminRoleSwitch flow={flow} />}
+
+                      {!isParent && flow.adminRole === 'admin' && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {SUBJECT_TEACHER_ACCOUNTS.map((t) => {
+                            const active = flow.adminEmail.toLowerCase() === t.email.toLowerCase();
+                            return (
+                              <button
+                                key={t.subjectCode}
+                                type="button"
+                                onClick={() => flow.selectSubjectTeacher(t.email, t.password)}
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                                  active
+                                    ? 'bg-[#181824] text-white'
+                                    : 'bg-[#F4F5FB] text-[#475569] hover:text-[#181824]'
+                                }`}
+                              >
+                                {t.subjectName.replace(' Studies', '')}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <Field
+                        flow={flow}
+                        id={emailField}
+                        label={isParent ? 'Parent email' : `${cfg.shortLabel} email`}
+                        value={emailVal}
+                        type="email"
+                        autoComplete="email"
+                        error={flow.errors[emailField]}
+                      />
+
+                      <Field
+                        flow={flow}
+                        id={passField}
+                        label="Password"
+                        value={passVal}
+                        secret={!flow.showPassword}
+                        autoComplete="current-password"
+                        error={flow.errors[passField] ?? (wrong ? 'Incorrect password (try oakridge123)' : undefined)}
+                        right={
+                          <button
+                            type="button"
+                            className="su-icon-btn"
+                            aria-label={flow.showPassword ? 'Hide password' : 'Show password'}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={flow.toggleShowPassword}
+                          >
+                            {flow.showPassword ? <EyeOff size={18} strokeWidth={2.1} /> : <Eye size={18} strokeWidth={2.1} />}
+                          </button>
+                        }
+                      />
+
+                      <div className="flex items-center justify-between text-[12px]">
+                        <button
+                          type="button"
+                          className="flex items-center gap-2 cursor-pointer text-[#475569]"
+                          onClick={() => flow.setRememberOption(!flow.rememberOption)}
+                        >
+                          <span className="su-check" style={{ opacity: flow.rememberOption ? 1 : 0.3 }}>
+                            <Check size={11} strokeWidth={3.4} color="#fff" />
+                          </span>
+                          <span className="truncate max-w-[175px]">{cfg.loginOptionLabel}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={flow.openForgotPassword}
+                          className="font-bold text-[#4F46E5] cursor-pointer shrink-0"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
+
+                      <PrimaryButton
+                        label={isParent ? 'Log in as Parent' : `Log in as ${cfg.shortLabel}`}
+                        busy={flow.loginStatus === 'loading'}
+                        done={flow.loginStatus === 'ok'}
+                        onClick={flow.next}
+                        icon={<ArrowRight size={17} strokeWidth={2.4} />}
+                      />
+
+                      <button type="button" className="su-btn--ghost w-full" onClick={flow.next}>
+                        <Fingerprint size={18} strokeWidth={2.1} /> {cfg.ssoLabel}
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             )}
           </AnimatePresence>
