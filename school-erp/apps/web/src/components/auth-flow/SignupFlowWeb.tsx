@@ -8,6 +8,7 @@ import { spring } from './lib/tokens';
 import { BRAND, ROLE_CONFIGS } from './data';
 import { COL_W, COL_X, PAGE_H, PAGE_W } from './layout';
 import { Panel } from './Panel';
+import { resolveFlowPersona } from './ProfileCard';
 import { AdminRoleSwitch, Field, Logo, MailToast, ModeSwitch, PrimaryButton } from './parts';
 import { OtpTwofold } from './otp-twofold/OtpTwofold';
 import { CODE, SUBJECT_TEACHER_ACCOUNTS } from './service';
@@ -80,7 +81,9 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#181824] text-white">
                   <Check size={22} strokeWidth={2.8} />
                 </div>
-                <h2 className="su-display text-2xl font-bold text-[#181824]">Welcome back</h2>
+                <h2 className="su-display text-2xl font-bold text-[#181824]">
+                  Welcome back, {resolveFlowPersona(flow).name.trim().split(/\s+/)[0] || 'there'}
+                </h2>
                 <p className="text-xs font-semibold text-[#475569]">
                   Opening your {isParent ? 'Parent' : cfg.shortLabel} portal…
                 </p>

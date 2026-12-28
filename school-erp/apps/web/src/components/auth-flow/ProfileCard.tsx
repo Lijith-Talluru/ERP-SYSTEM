@@ -4,12 +4,28 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BadgeCheck, ShieldCheck, Sparkles } from './signup-flow-icons';
 import { spring } from './lib/tokens';
 import { PERSONA_BY_ROLE, ROLE_CONFIGS } from './data';
+import { SUBJECT_TEACHER_ACCOUNTS } from './service';
 import { CARD_W } from './layout';
 import { DrawCheck } from './parts';
 import type { PortalAuthFlow } from './useSignupFlow';
 
+export function resolveFlowPersona(flow: PortalAuthFlow) {
+  const email = (flow.mode === 'parent' ? flow.parentEmail : flow.adminEmail).trim().toLowerCase();
+  const matchedTeacher = SUBJECT_TEACHER_ACCOUNTS.find((t) => t.email.toLowerCase() === email);
+  if (matchedTeacher) {
+    return {
+      name: matchedTeacher.name,
+      email: matchedTeacher.email,
+      username: matchedTeacher.email.split('@')[0],
+      idCode: `OAK-TCH-${matchedTeacher.subjectCode}`,
+      extra: matchedTeacher.subjectName,
+    };
+  }
+  return PERSONA_BY_ROLE[flow.activeRole];
+}
+
 export function ProfileCard({ flow }: { flow: PortalAuthFlow }) {
-  const persona = PERSONA_BY_ROLE[flow.activeRole];
+  const persona = resolveFlowPersona(flow);
   const roleCfg = ROLE_CONFIGS[flow.activeRole];
   const email =
     flow.mode === 'parent'

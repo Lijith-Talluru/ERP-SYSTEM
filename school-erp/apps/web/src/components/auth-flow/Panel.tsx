@@ -2,15 +2,15 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { Sparkles } from './signup-flow-icons';
-import { BRAND, ERP_CARDS, FACULTY_CHIPS, PERSONA_BY_ROLE, ROLE_CONFIGS } from './data';
+import { BRAND, ERP_CARDS, FACULTY_CHIPS, ROLE_CONFIGS } from './data';
 import { CARD_H, CARD_W, CARD_Y, PANEL_H, PANEL_W, POST_H, POST_W } from './layout';
-import { ProfileCard } from './ProfileCard';
+import { ProfileCard, resolveFlowPersona } from './ProfileCard';
 import type { PortalAuthFlow } from './useSignupFlow';
 
 const CONFETTI = ['#181824', '#4F46E5', '#7C3AED', '#38BDF8', '#10B981', '#EEF0FF', '#FFFFFF'];
 
 export function Panel({ flow }: { flow: PortalAuthFlow }) {
-  const persona = PERSONA_BY_ROLE[flow.activeRole];
+  const persona = resolveFlowPersona(flow);
   const roleCfg = ROLE_CONFIGS[flow.activeRole];
   const parentCfg = ROLE_CONFIGS[flow.parentRole];
   const adminCfg = ROLE_CONFIGS[flow.adminRole];

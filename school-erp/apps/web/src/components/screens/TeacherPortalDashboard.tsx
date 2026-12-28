@@ -94,6 +94,16 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
   const [hwDesc, setHwDesc] = useState('');
   const [hwDue, setHwDue] = useState('2026-12-29');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [savedAttendanceSummary, setSavedAttendanceSummary] = useState<{
+    date: string;
+    classKey: string;
+    subjectName: string;
+    total: number;
+    presentNames: string[];
+    absentNames: string[];
+    lateNames: string[];
+    leaveNames: string[];
+  } | null>(null);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -149,13 +159,34 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
     );
 
   const handleSaveSubjectAttendance = () => {
+    const presentNames: string[] = [];
+    const absentNames: string[] = [];
+    const lateNames: string[] = [];
+    const leaveNames: string[] = [];
+
     const entries = classStudents.map((s) => {
       const approved = getApprovedStudentLeave(s.id, attDate);
-      return approved
-        ? { studentId: s.id, status: 'excused' as AttendanceStatus, note: 'Leave Approved' }
-        : { studentId: s.id, status: attDraft[s.id] ?? 'present' };
+      if (approved) {
+        leaveNames.push(s.name);
+        return { studentId: s.id, status: 'excused' as AttendanceStatus, note: 'Leave Approved' };
+      }
+      const st = attDraft[s.id] ?? 'present';
+      if (st === 'present') presentNames.push(s.name);
+      else if (st === 'absent') absentNames.push(s.name);
+      else if (st === 'late') lateNames.push(s.name);
+      return { studentId: s.id, status: st };
     });
     markAttendanceBatch(attDate, currentTeacher.subjectCode, entries, currentTeacher.name);
+    setSavedAttendanceSummary({
+      date: attDate,
+      classKey: activeClass,
+      subjectName: currentTeacher.subjectName,
+      total: classStudents.length,
+      presentNames,
+      absentNames,
+      lateNames,
+      leaveNames,
+    });
     showToast(`Saved ${currentTeacher.subjectName} attendance for ${activeClass}.`);
   };
 
@@ -412,10 +443,16 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
       )}
 
       {/* ATTENDANCE */}
-      {activeNav === 'attendance' && (
+      {activeNav === 'attendance' && (() => {
+        const liveLeaveCount = classStudents.filter((s) => Boolean(getApprovedStudentLeave(s.id, attDate))).length;
+        const livePresentCount = classStudents.filter((s) => !getApprovedStudentLeave(s.id, attDate) && (attDraft[s.id] ?? 'present') === 'present').length;
+        const liveAbsentCount = classStudents.filter((s) => !getApprovedStudentLeave(s.id, attDate) && attDraft[s.id] === 'absent').length;
+        const liveLateCount = classStudents.filter((s) => !getApprovedStudentLeave(s.id, attDate) && attDraft[s.id] === 'late').length;
+
+        return (
         <section className="swiss-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-[#EEF0FF] px-3 py-1 text-xs font-bold text-[#3730A3]">
                 {activeClass} · {currentTeacher.subjectName}
               </span>
@@ -429,11 +466,73 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
             <button
               type="button"
               onClick={handleSaveSubjectAttendance}
-              className="rounded-full bg-[#181824] px-4 py-2 text-xs font-bold text-white"
+              className="rounded-full bg-[#181824] px-4 py-2 text-xs font-bold text-white hover:bg-[#2F5BFF] transition"
             >
               Save {currentTeacher.subjectName} Attendance
             </button>
           </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <div className="text-[10px] font-bold uppercase text-slate-500">Total Students</div>
+              <div className="text-lg font-black text-[#181824]">{classStudents.length}</div>
+            </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+              <div className="text-[10px] font-bold uppercase text-emerald-700">Present</div>
+              <div className="text-lg font-black text-emerald-700">{livePresentCount}</div>
+            </div>
+            <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2">
+              <div className="text-[10px] font-bold uppercase text-rose-700">Absent</div>
+              <div className="text-lg font-black text-rose-700">{liveAbsentCount}</div>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2">
+              <div className="text-[10px] font-bold uppercase text-amber-700">Late</div>
+              <div className="text-lg font-black text-amber-700">{liveLateCount}</div>
+            </div>
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 col-span-2 sm:col-span-1">
+              <div className="text-[10px] font-bold uppercase text-indigo-700">Leave Approved</div>
+              <div className="text-lg font-black text-indigo-700">{liveLeaveCount}</div>
+            </div>
+          </div>
+
+          {savedAttendanceSummary && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-extrabold text-emerald-900">
+                  Attendance Completed · {savedAttendanceSummary.classKey} ({savedAttendanceSummary.subjectName}) · {savedAttendanceSummary.date}
+                </div>
+                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                  Total: {savedAttendanceSummary.total}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <div className="rounded-xl bg-white/90 p-2.5 border border-emerald-100">
+                  <div className="font-bold text-emerald-700">Present ({savedAttendanceSummary.presentNames.length})</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {savedAttendanceSummary.presentNames.length > 0 ? savedAttendanceSummary.presentNames.join(', ') : 'None'}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white/90 p-2.5 border border-rose-100">
+                  <div className="font-bold text-rose-700">Absentees ({savedAttendanceSummary.absentNames.length})</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {savedAttendanceSummary.absentNames.length > 0 ? savedAttendanceSummary.absentNames.join(', ') : 'None'}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white/90 p-2.5 border border-amber-100">
+                  <div className="font-bold text-amber-700">Late ({savedAttendanceSummary.lateNames.length})</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {savedAttendanceSummary.lateNames.length > 0 ? savedAttendanceSummary.lateNames.join(', ') : 'None'}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white/90 p-2.5 border border-indigo-100">
+                  <div className="font-bold text-indigo-700">Leave Approved ({savedAttendanceSummary.leaveNames.length})</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {savedAttendanceSummary.leaveNames.length > 0 ? savedAttendanceSummary.leaveNames.join(', ') : 'None'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="space-y-2">
             {classStudents.map((stu) => {
               const approvedLeave = getApprovedStudentLeave(stu.id, attDate);
@@ -486,7 +585,8 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
             })}
           </div>
         </section>
-      )}
+        );
+      })()}
 
       {/* RESULTS */}
       {activeNav === 'results' && (
