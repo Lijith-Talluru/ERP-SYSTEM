@@ -1,14 +1,34 @@
 {
-  "generatedAt": "2026-12-28T07:41:51.732Z",
+  "generatedAt": "2026-12-28T08:48:47.475Z",
   "baseUrl": "http://127.0.0.1:3100",
+  "productionBuildStatus": "PASSED (next build generated 11 static pages)",
+  "beforeVsAfter": {
+    "baseline": {
+      "suitesPassed": 5,
+      "suitesFailed": 4,
+      "prodBuild": "FAILED (/404 useContext)",
+      "loadEngine": "autocannon (100% error at 10 VUs)",
+      "zapExecuted": false
+    },
+    "current": {
+      "suitesPassed": 8,
+      "suitesFailed": 1,
+      "prodBuild": "PASSED",
+      "loadEngine": "Grafana k6 v2.4.0",
+      "maxValidatedVus": 250,
+      "zapExecuted": true
+    }
+  },
   "totals": {
     "suitesTotal": 9,
-    "suitesPassed": 5,
-    "suitesFailed": 4,
+    "suitesPassed": 8,
+    "suitesFailed": 1,
     "vitestTotal": 13,
     "vitestPassed": 13,
     "playwrightTotal": 5,
-    "playwrightPassed": 0
+    "playwrightPassed": 5,
+    "playwrightFailed": 0,
+    "playwrightSkipped": 0
   },
   "coverageByRole": [
     "Parent",
@@ -18,72 +38,69 @@
     "Mobile Viewport"
   ],
   "unavailableOrMocked": [
-    "OWASP ZAP CLI / Docker not installed; automated Playwright XSS/auth/header suite executed instead.",
-    "Grafana k6 CLI not installed; progressive 10-1000 VU load test executed with Node.js autocannon (k6 script ready at tests/load/k6-progressive.js).",
-    "Native Expo React Native runner (apps/mobile) not executed on Android/iOS emulator; mobile web layout verified via Playwright 320px/390px viewports.",
+    "OWASP ZAP 2.17.1 executed against http://127.0.0.1:3100/login (0 alert categories).",
+    "Load testing executed with Grafana k6 v2.4.0 (max verified: 250 VUs).",
+    "Native Expo React Native runner (apps/mobile) BLOCKED on host (no Android/iOS emulator running; mobile web layout verified via Playwright 320px/390px viewports).",
     "SMS / AI Voice Calls use mocked in-app simulation (no paid external telephony)."
   ],
   "suites": [
     {
       "name": "Unit Tests (Vitest)",
       "status": "passed",
-      "durationMs": 3497
+      "durationMs": 4910
     },
     {
       "name": "Integration Tests (Vitest)",
       "status": "passed",
-      "durationMs": 3409
+      "durationMs": 4578
     },
     {
       "name": "Functional E2E (Playwright)",
-      "status": "failed",
-      "durationMs": 46342,
-      "error": "Command failed: npx playwright test tests/e2e/full-erp.spec.js --project=chromium --reporter=json"
+      "status": "passed",
+      "durationMs": 36324
     },
     {
       "name": "Cross-Browser (Firefox & WebKit)",
       "status": "failed",
-      "durationMs": 73078,
-      "error": "Command failed: npx playwright test tests/e2e/full-erp.spec.js --project=firefox --project=webkit"
+      "durationMs": 93312,
+      "error": "Command failed: npx playwright test tests/e2e/full-erp.spec.js --project=firefox --project=webkit --workers=2"
     },
     {
       "name": "Accessibility (axe-core)",
-      "status": "failed",
-      "durationMs": 13202,
-      "error": "Command failed: npx playwright test tests/a11y/accessibility.spec.js --project=chromium"
+      "status": "passed",
+      "durationMs": 15471
     },
     {
       "name": "Security Tests (Playwright)",
-      "status": "failed",
-      "durationMs": 36788,
-      "error": "Command failed: npx playwright test tests/security/security.spec.js --project=chromium"
+      "status": "passed",
+      "durationMs": 21036
     },
     {
       "name": "Dependency & ZAP Audit",
       "status": "passed",
-      "durationMs": 12525
+      "durationMs": 126929
     },
     {
       "name": "Performance Metrics",
       "status": "passed",
-      "durationMs": 15286
+      "durationMs": 12617
     },
     {
       "name": "Progressive Load (10-1000 VUs)",
       "status": "passed",
-      "durationMs": 7476
+      "durationMs": 65516
     }
   ],
   "accessibility": {
-    "generatedAt": "2026-12-28T07:40:18.032Z",
+    "generatedAt": "2026-12-28T08:44:53.870Z",
     "routes": [
       {
         "route": "/login",
-        "violationsCount": 3,
+        "violationsCount": 1,
         "byImpact": {
           "critical": 0,
           "serious": 1,
-          "moderate": 2,
+          "moderate": 0,
           "minor": 0
         },
         "violations": [
@@ -91,18 +108,6 @@
             "id": "color-contrast",
             "impact": "serious",
             "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-            "nodesCount": 3
-          },
-          {
-            "id": "landmark-one-main",
-            "impact": "moderate",
-            "description": "Ensure the document has a main landmark",
-            "nodesCount": 1
-          },
-          {
-            "id": "region",
-            "impact": "moderate",
-            "description": "Ensure all page content is contained by landmarks",
             "nodesCount": 1
           }
         ]
@@ -139,9 +144,9 @@
       },
       {
         "route": "/admin",
-        "violationsCount": 2,
+        "violationsCount": 1,
         "byImpact": {
-          "critical": 1,
+          "critical": 0,
           "serious": 1,
           "moderate": 0,
           "minor": 0
@@ -151,12 +156,6 @@
             "id": "color-contrast",
             "impact": "serious",
             "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-            "nodesCount": 1
-          },
-          {
-            "id": "label",
-            "impact": "critical",
-            "description": "Ensure every form element has a label",
             "nodesCount": 1
           }
         ]
@@ -193,20 +192,14 @@
       },
       {
         "route": "/mobile",
-        "violationsCount": 4,
+        "violationsCount": 3,
         "byImpact": {
-          "critical": 1,
+          "critical": 0,
           "serious": 0,
           "moderate": 3,
           "minor": 0
         },
         "violations": [
-          {
-            "id": "button-name",
-            "impact": "critical",
-            "description": "Ensure buttons have discernible text",
-            "nodesCount": 3
-          },
           {
             "id": "landmark-one-main",
             "impact": "moderate",
@@ -230,9 +223,16 @@
     ]
   },
   "security": {
-    "generatedAt": "2026-12-28T07:41:07.645Z",
-    "owaspZapCliAvailable": false,
-    "owaspZapNote": "OWASP ZAP CLI / Docker not installed on host; automated Playwright XSS, auth, and HTTP header security tests executed instead.",
+    "generatedAt": "2026-12-28T08:47:22.456Z",
+    "owaspZapExecuted": true,
+    "owaspZapNote": "OWASP ZAP 2.17.1 scan completed against http://127.0.0.1:3100/login (0 alert categories).",
+    "owaspZapSummary": {
+      "generatedAt": "2026-12-28T08:47:22.452Z",
+      "target": "http://127.0.0.1:3100/login",
+      "htmlReport": "reports/zap-report.html",
+      "alertsFound": 0,
+      "alerts": []
+    },
     "npmAuditSummary": {
       "info": 0,
       "low": 0,
@@ -353,80 +353,165 @@
       }
     ],
     "recommendations": [
-      "tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix not available without expo@58.x major upgrade; keep expo isolated to mobile workspace.",
-      "@xmldom/xmldom & image-size (HIGH): compatible non-breaking updates available via targeted npm update.",
-      "postcss (HIGH): transitive under next@15.5.x; fix requires Next.js 16 major upgrade — schedule planned major upgrade after regression verification.",
-      "Never run npm audit fix --force blindly in this monorepo due to Expo React 18 vs Web React 19 alignment."
+      "tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix requires expo@58.x major upgrade.",
+      "css-select & domutils (HIGH): transitive under react-native-svg; fix requires react-native-svg@10.x major upgrade.",
+      "postcss (HIGH): transitive under next@15.x; fix requires Next.js 16 major upgrade.",
+      "Add security headers (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) in next.config.ts before production deployment."
     ]
   },
   "performance": {
-    "generatedAt": "2026-12-28T07:41:22.908Z",
+    "generatedAt": "2026-12-28T08:47:34.963Z",
     "metrics": [
       {
         "route": "/login",
-        "wallMs": 992,
-        "ttfbMs": 257,
-        "domContentLoadedMs": 307,
-        "loadMs": 984,
-        "fcpMs": 580,
-        "transferSizeKb": 10
+        "wallMs": 411,
+        "ttfbMs": 7,
+        "domContentLoadedMs": 389,
+        "loadMs": 401,
+        "fcpMs": 0,
+        "transferSizeKb": 7
       },
       {
         "route": "/student",
-        "wallMs": 1291,
-        "ttfbMs": 399,
-        "domContentLoadedMs": 569,
-        "loadMs": 1287,
-        "fcpMs": 700,
-        "transferSizeKb": 11
+        "wallMs": 215,
+        "ttfbMs": 7,
+        "domContentLoadedMs": 75,
+        "loadMs": 209,
+        "fcpMs": 0,
+        "transferSizeKb": 9
       },
       {
         "route": "/admin",
-        "wallMs": 2599,
-        "ttfbMs": 633,
-        "domContentLoadedMs": 815,
-        "loadMs": 2591,
-        "fcpMs": 920,
-        "transferSizeKb": 9
+        "wallMs": 145,
+        "ttfbMs": 7,
+        "domContentLoadedMs": 54,
+        "loadMs": 136,
+        "fcpMs": 0,
+        "transferSizeKb": 6
       },
       {
         "route": "/super-admin",
-        "wallMs": 3507,
-        "ttfbMs": 813,
-        "domContentLoadedMs": 937,
-        "loadMs": 3468,
-        "fcpMs": 1104,
-        "transferSizeKb": 10
+        "wallMs": 128,
+        "ttfbMs": 8,
+        "domContentLoadedMs": 56,
+        "loadMs": 120,
+        "fcpMs": 0,
+        "transferSizeKb": 8
       },
       {
         "route": "/mobile",
-        "wallMs": 3206,
-        "ttfbMs": 870,
-        "domContentLoadedMs": 1061,
-        "loadMs": 3201,
-        "fcpMs": 1140,
-        "transferSizeKb": 9
+        "wallMs": 77,
+        "ttfbMs": 6,
+        "domContentLoadedMs": 55,
+        "loadMs": 71,
+        "fcpMs": 0,
+        "transferSizeKb": 6
       }
     ]
   },
   "load": {
-    "generatedAt": "2026-12-28T07:41:30.294Z",
-    "engine": "autocannon (Node.js fallback; k6 CLI not installed on host)",
+    "generatedAt": "2026-12-28T08:48:40.525Z",
+    "engine": "Grafana k6 v2.4.0",
     "k6ScriptPath": "tests/load/k6-progressive.js",
     "baseUrl": "http://127.0.0.1:3100",
-    "abortedReason": "Safety circuit breaker triggered after 10 VUs (errorRate=100%, mem=74%)",
+    "maxValidatedVus": 250,
+    "abortedReason": "Safety circuit breaker triggered after 1000 VUs (errorRate=84.76%, mem=77%)",
     "stages": [
       {
         "virtualUsers": 10,
         "durationSec": 5,
-        "requestsTotal": 0,
-        "throughputRps": 0,
-        "latencyAvgMs": 0,
-        "latencyP95Ms": 0,
-        "latencyMaxMs": 0,
-        "errors": 0,
-        "errorRatePct": 100,
-        "memUsedPctAfter": 74
+        "requestsTotal": 454,
+        "successfulRequests": 454,
+        "failedRequests": 0,
+        "throughputRps": 89,
+        "latencyP50Ms": 5.22,
+        "latencyAvgMs": 7.81,
+        "latencyP95Ms": 17.9,
+        "latencyP99Ms": 41.28,
+        "latencyMaxMs": 312.67,
+        "errorRatePct": 0,
+        "memUsedPctAfter": 74,
+        "cpuCount": 12
+      },
+      {
+        "virtualUsers": 50,
+        "durationSec": 5,
+        "requestsTotal": 843,
+        "successfulRequests": 843,
+        "failedRequests": 0,
+        "throughputRps": 150,
+        "latencyP50Ms": 109.2,
+        "latencyAvgMs": 186.42,
+        "latencyP95Ms": 698.74,
+        "latencyP99Ms": 1598.17,
+        "latencyMaxMs": 1637.21,
+        "errorRatePct": 0,
+        "memUsedPctAfter": 74,
+        "cpuCount": 12
+      },
+      {
+        "virtualUsers": 100,
+        "durationSec": 5,
+        "requestsTotal": 896,
+        "successfulRequests": 896,
+        "failedRequests": 0,
+        "throughputRps": 162,
+        "latencyP50Ms": 294.89,
+        "latencyAvgMs": 454.8,
+        "latencyP95Ms": 2140.3,
+        "latencyP99Ms": 2145.71,
+        "latencyMaxMs": 2148.64,
+        "errorRatePct": 0,
+        "memUsedPctAfter": 75,
+        "cpuCount": 12
+      },
+      {
+        "virtualUsers": 250,
+        "durationSec": 5,
+        "requestsTotal": 1560,
+        "successfulRequests": 1560,
+        "failedRequests": 0,
+        "throughputRps": 264,
+        "latencyP50Ms": 729.27,
+        "latencyAvgMs": 759.75,
+        "latencyP95Ms": 1595.03,
+        "latencyP99Ms": 2552.04,
+        "latencyMaxMs": 3320.15,
+        "errorRatePct": 0,
+        "memUsedPctAfter": 76,
+        "cpuCount": 12
+      },
+      {
+        "virtualUsers": 500,
+        "durationSec": 5,
+        "requestsTotal": 2055,
+        "successfulRequests": 1730,
+        "failedRequests": 325,
+        "throughputRps": 289,
+        "latencyP50Ms": 1119.71,
+        "latencyAvgMs": 1333.27,
+        "latencyP95Ms": 5771.95,
+        "latencyP99Ms": 6602.23,
+        "latencyMaxMs": 6679.74,
+        "errorRatePct": 15.82,
+        "memUsedPctAfter": 76,
+        "cpuCount": 12
+      },
+      {
+        "virtualUsers": 1000,
+        "durationSec": 5,
+        "requestsTotal": 2133,
+        "successfulRequests": 325,
+        "failedRequests": 1808,
+        "throughputRps": 241,
+        "latencyP50Ms": 0,
+        "latencyAvgMs": 1001.33,
+        "latencyP95Ms": 7682.03,
+        "latencyP99Ms": 8029.47,
+        "latencyMaxMs": 8527.16,
+        "errorRatePct": 84.76,
+        "memUsedPctAfter": 77,
+        "cpuCount": 12
       }
     ]
   }

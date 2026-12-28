@@ -398,6 +398,7 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
                   value={sylChapter}
                   onChange={(e) => setSylChapter(e.target.value)}
                   placeholder="Current chapter / unit"
+                  aria-label="Current chapter or unit"
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 font-semibold"
                 />
                 <div className="flex items-center gap-3">
@@ -406,6 +407,7 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
                     min={0}
                     max={100}
                     value={sylPercent}
+                    aria-label="Syllabus completion percentage"
                     onChange={(e) => setSylPercent(Number(e.target.value))}
                     className="flex-1 accent-[#4F46E5]"
                   />
@@ -551,6 +553,7 @@ export function TeacherPortalDashboard({ embedded = false }: { embedded?: boolea
               <input
                 type="date"
                 value={attDate}
+                aria-label="Attendance date"
                 onChange={(e) => setAttDate(e.target.value)}
                 className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold"
               />

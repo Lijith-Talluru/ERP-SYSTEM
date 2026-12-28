@@ -458,6 +458,7 @@ export function MobileDevicePreview({ platform }: MobileDevicePreviewProps) {
                     <button
                       type="button"
                       onClick={() => setShowIdCard(true)}
+                      aria-label="Open Student ID Card"
                       className="rounded-[18px] transition hover:scale-105"
                     >
                       <StudentAvatar size={52} />
@@ -786,6 +787,7 @@ export function MobileDevicePreview({ platform }: MobileDevicePreviewProps) {
                 <button
                   key={id}
                   type="button"
+                  aria-label={label}
                   onClick={() => {
                     setSelectedSubject(null);
                     setActiveTab(id);

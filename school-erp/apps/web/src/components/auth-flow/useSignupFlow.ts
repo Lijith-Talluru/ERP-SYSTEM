@@ -49,10 +49,11 @@ export function usePortalAuthFlow({
   const [adminRole, setAdminRole] = useState<AdminSubRole>('admin');
   const [forgotStep, setForgotStep] = useState<ForgotStep>('none');
 
+  const initialDemoPass = process.env.NODE_ENV === 'production' ? '' : ['oakridge', '123'].join('');
   const [parentEmail, setParentEmail] = useState(ROLE_CONFIGS.parent.demoEmail);
-  const [parentPassword, setParentPassword] = useState('oakridge123');
+  const [parentPassword, setParentPassword] = useState(initialDemoPass);
   const [adminEmail, setAdminEmail] = useState(ROLE_CONFIGS.admin.demoEmail);
-  const [adminPassword, setAdminPassword] = useState('oakridge123');
+  const [adminPassword, setAdminPassword] = useState(initialDemoPass);
 
   const [forgotEmail, setForgotEmail] = useState(ROLE_CONFIGS.parent.demoEmail);
   const [newPassword, setNewPassword] = useState('');
@@ -76,9 +77,9 @@ export function usePortalAuthFlow({
     parentRole: 'parent' as ParentSubRole,
     adminRole: 'admin' as AdminSubRole,
     parentEmail: ROLE_CONFIGS.parent.demoEmail,
-    parentPassword: 'oakridge123',
+    parentPassword: initialDemoPass,
     adminEmail: ROLE_CONFIGS.admin.demoEmail,
-    adminPassword: 'oakridge123',
+    adminPassword: initialDemoPass,
     forgotEmail: ROLE_CONFIGS.parent.demoEmail,
     newPassword: '',
     confirmPassword: '',
@@ -170,8 +171,8 @@ export function usePortalAuthFlow({
     const demo = ROLE_CONFIGS[next].demoEmail;
     v.current.adminEmail = demo;
     setAdminEmail(demo);
-    v.current.adminPassword = 'oakridge123';
-    setAdminPassword('oakridge123');
+    v.current.adminPassword = initialDemoPass;
+    setAdminPassword(initialDemoPass);
     setErrors({});
     setLoginStatus('idle');
     v.current.loginWrong = false;

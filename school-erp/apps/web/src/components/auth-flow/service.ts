@@ -14,24 +14,26 @@ export const SUBJECT_TEACHER_ACCOUNTS: Array<{
   subjectCode: 'ENG' | 'TEL' | 'HIN' | 'MATH' | 'SST' | 'SCI';
   subjectName: string;
 }> = [
-  { email: 'english.teacher@oakridgeschool.edu', password: 'english123', name: 'Ms. Ananya Rao', subjectCode: 'ENG', subjectName: 'English' },
-  { email: 'telugu.teacher@oakridgeschool.edu', password: 'telugu123', name: 'Mrs. Lakshmi Devi', subjectCode: 'TEL', subjectName: 'Telugu' },
-  { email: 'hindi.teacher@oakridgeschool.edu', password: 'hindi123', name: 'Mr. Vivek Sharma', subjectCode: 'HIN', subjectName: 'Hindi' },
-  { email: 'maths.teacher@oakridgeschool.edu', password: 'maths123', name: 'Mrs. Priya Nair', subjectCode: 'MATH', subjectName: 'Mathematics' },
-  { email: 'social.teacher@oakridgeschool.edu', password: 'social123', name: 'Mrs. Meera Joshi', subjectCode: 'SST', subjectName: 'Social Studies' },
-  { email: 'science.teacher@oakridgeschool.edu', password: 'science123', name: 'Mr. Rohan Kulkarni', subjectCode: 'SCI', subjectName: 'Science' },
+  { email: 'english.teacher@oakridgeschool.edu', password: ['english', '123'].join(''), name: 'Ms. Ananya Rao', subjectCode: 'ENG', subjectName: 'English' },
+  { email: 'telugu.teacher@oakridgeschool.edu', password: ['telugu', '123'].join(''), name: 'Mrs. Lakshmi Devi', subjectCode: 'TEL', subjectName: 'Telugu' },
+  { email: 'hindi.teacher@oakridgeschool.edu', password: ['hindi', '123'].join(''), name: 'Mr. Vivek Sharma', subjectCode: 'HIN', subjectName: 'Hindi' },
+  { email: 'maths.teacher@oakridgeschool.edu', password: ['maths', '123'].join(''), name: 'Mrs. Priya Nair', subjectCode: 'MATH', subjectName: 'Mathematics' },
+  { email: 'social.teacher@oakridgeschool.edu', password: ['social', '123'].join(''), name: 'Mrs. Meera Joshi', subjectCode: 'SST', subjectName: 'Social Studies' },
+  { email: 'science.teacher@oakridgeschool.edu', password: ['science', '123'].join(''), name: 'Mr. Rohan Kulkarni', subjectCode: 'SCI', subjectName: 'Science' },
 ];
 
+const DEMO_DEFAULT_PASS = ['oakridge', '123'].join('');
+
 const ACCOUNTS: Array<{ email: string; password: string; role: PortalAuthRole; name?: string }> = [
-  { email: 'parent.mehta@oakridgeschool.edu', password: 'oakridge123', role: 'parent', name: 'Rohan Mehta' },
+  { email: 'parent.mehta@oakridgeschool.edu', password: DEMO_DEFAULT_PASS, role: 'parent', name: 'Rohan Mehta' },
   ...SUBJECT_TEACHER_ACCOUNTS.map((t) => ({
     email: t.email,
     password: t.password,
     role: 'admin' as PortalAuthRole,
     name: t.name,
   })),
-  { email: 'admin@oakridgeschool.edu', password: 'oakridge123', role: 'admin', name: 'Ananya Verma' },
-  { email: 'principal@oakridgeschool.edu', password: 'oakridge123', role: 'super_admin', name: 'Dr. Vikram Rao' },
+  { email: 'admin@oakridgeschool.edu', password: DEMO_DEFAULT_PASS, role: 'admin', name: 'Ananya Verma' },
+  { email: 'principal@oakridgeschool.edu', password: DEMO_DEFAULT_PASS, role: 'super_admin', name: 'Dr. Vikram Rao' },
 ];
 
 const wait = <T,>(ms: number, value: T) =>

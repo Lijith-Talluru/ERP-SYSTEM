@@ -1,7 +1,14 @@
 {
-  "generatedAt": "2026-12-28T07:41:07.645Z",
-  "owaspZapCliAvailable": false,
-  "owaspZapNote": "OWASP ZAP CLI / Docker not installed on host; automated Playwright XSS, auth, and HTTP header security tests executed instead.",
+  "generatedAt": "2026-12-28T08:47:22.456Z",
+  "owaspZapExecuted": true,
+  "owaspZapNote": "OWASP ZAP 2.17.1 scan completed against http://127.0.0.1:3100/login (0 alert categories).",
+  "owaspZapSummary": {
+    "generatedAt": "2026-12-28T08:47:22.452Z",
+    "target": "http://127.0.0.1:3100/login",
+    "htmlReport": "reports/zap-report.html",
+    "alertsFound": 0,
+    "alerts": []
+  },
   "npmAuditSummary": {
     "info": 0,
     "low": 0,
@@ -122,9 +129,9 @@
     }
   ],
   "recommendations": [
-    "tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix not available without expo@58.x major upgrade; keep expo isolated to mobile workspace.",
-    "@xmldom/xmldom & image-size (HIGH): compatible non-breaking updates available via targeted npm update.",
-    "postcss (HIGH): transitive under next@15.5.x; fix requires Next.js 16 major upgrade — schedule planned major upgrade after regression verification.",
-    "Never run npm audit fix --force blindly in this monorepo due to Expo React 18 vs Web React 19 alignment."
+    "tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix requires expo@58.x major upgrade.",
+    "css-select & domutils (HIGH): transitive under react-native-svg; fix requires react-native-svg@10.x major upgrade.",
+    "postcss (HIGH): transitive under next@15.x; fix requires Next.js 16 major upgrade.",
+    "Add security headers (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) in next.config.ts before production deployment."
   ]
 }

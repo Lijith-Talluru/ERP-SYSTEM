@@ -23,13 +23,14 @@
 <body>
   <div class="card">
     <h1>Kairos / Oakridge School ERP — Automated QA &amp; Security Report</h1>
-    <div>Generated: 2026-12-28T07:41:51.732Z · Target: <code>http://127.0.0.1:3100</code></div>
+    <div>Generated: 2026-12-28T08:48:47.475Z · Target: <code>http://127.0.0.1:3100</code></div>
     <div class="kpi-grid">
       <div class="kpi"><div class="lbl">Suites Run</div><div class="val">9</div></div>
-      <div class="kpi"><div class="lbl">Suites Passed</div><div class="val">5</div></div>
-      <div class="kpi"><div class="lbl">Suites Failed</div><div class="val">4</div></div>
+      <div class="kpi"><div class="lbl">Suites Passed</div><div class="val">8</div></div>
+      <div class="kpi"><div class="lbl">Suites Failed</div><div class="val">1</div></div>
       <div class="kpi"><div class="lbl">Unit + Integration Tests</div><div class="val">13/13</div></div>
-      <div class="kpi"><div class="lbl">Playwright Cases</div><div class="val">0/5</div></div>
+      <div class="kpi"><div class="lbl">Playwright Chromium</div><div class="val">5/5</div></div>
+      <div class="kpi"><div class="lbl">Max Verified VUs</div><div class="val">250 VUs</div></div>
       <div class="kpi"><div class="lbl">npm Vulns (Crit/High)</div><div class="val">1 / 7</div></div>
     </div>
   </div>
@@ -40,47 +41,47 @@
       <tr>
         <td><strong>Unit Tests (Vitest)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>3.5s</td>
+        <td>4.9s</td>
       </tr>
       <tr>
         <td><strong>Integration Tests (Vitest)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>3.4s</td>
+        <td>4.6s</td>
       </tr>
       <tr>
         <td><strong>Functional E2E (Playwright)</strong></td>
-        <td><span class="badge failed">FAILED</span></td>
-        <td>46.3s</td>
+        <td><span class="badge passed">PASSED</span></td>
+        <td>36.3s</td>
       </tr>
       <tr>
         <td><strong>Cross-Browser (Firefox & WebKit)</strong></td>
         <td><span class="badge failed">FAILED</span></td>
-        <td>73.1s</td>
+        <td>93.3s</td>
       </tr>
       <tr>
         <td><strong>Accessibility (axe-core)</strong></td>
-        <td><span class="badge failed">FAILED</span></td>
-        <td>13.2s</td>
+        <td><span class="badge passed">PASSED</span></td>
+        <td>15.5s</td>
       </tr>
       <tr>
         <td><strong>Security Tests (Playwright)</strong></td>
-        <td><span class="badge failed">FAILED</span></td>
-        <td>36.8s</td>
+        <td><span class="badge passed">PASSED</span></td>
+        <td>21.0s</td>
       </tr>
       <tr>
         <td><strong>Dependency & ZAP Audit</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>12.5s</td>
+        <td>126.9s</td>
       </tr>
       <tr>
         <td><strong>Performance Metrics</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>15.3s</td>
+        <td>12.6s</td>
       </tr>
       <tr>
         <td><strong>Progressive Load (10-1000 VUs)</strong></td>
         <td><span class="badge passed">PASSED</span></td>
-        <td>7.5s</td>
+        <td>65.5s</td>
       </tr></tbody></table>
   </div>
 
@@ -89,58 +90,103 @@
     <table><thead><tr><th>Route</th><th>TTFB</th><th>FCP</th><th>DOM Ready</th><th>Load</th><th>Transfer</th></tr></thead><tbody>
       <tr>
         <td><code>/login</code></td>
-        <td>257 ms</td>
-        <td>580 ms</td>
-        <td>307 ms</td>
-        <td>984 ms</td>
-        <td>10 KB</td>
+        <td>7 ms</td>
+        <td>0 ms</td>
+        <td>389 ms</td>
+        <td>401 ms</td>
+        <td>7 KB</td>
       </tr>
       <tr>
         <td><code>/student</code></td>
-        <td>399 ms</td>
-        <td>700 ms</td>
-        <td>569 ms</td>
-        <td>1287 ms</td>
-        <td>11 KB</td>
+        <td>7 ms</td>
+        <td>0 ms</td>
+        <td>75 ms</td>
+        <td>209 ms</td>
+        <td>9 KB</td>
       </tr>
       <tr>
         <td><code>/admin</code></td>
-        <td>633 ms</td>
-        <td>920 ms</td>
-        <td>815 ms</td>
-        <td>2591 ms</td>
-        <td>9 KB</td>
+        <td>7 ms</td>
+        <td>0 ms</td>
+        <td>54 ms</td>
+        <td>136 ms</td>
+        <td>6 KB</td>
       </tr>
       <tr>
         <td><code>/super-admin</code></td>
-        <td>813 ms</td>
-        <td>1104 ms</td>
-        <td>937 ms</td>
-        <td>3468 ms</td>
-        <td>10 KB</td>
+        <td>8 ms</td>
+        <td>0 ms</td>
+        <td>56 ms</td>
+        <td>120 ms</td>
+        <td>8 KB</td>
       </tr>
       <tr>
         <td><code>/mobile</code></td>
-        <td>870 ms</td>
-        <td>1140 ms</td>
-        <td>1061 ms</td>
-        <td>3201 ms</td>
-        <td>9 KB</td>
+        <td>6 ms</td>
+        <td>0 ms</td>
+        <td>55 ms</td>
+        <td>71 ms</td>
+        <td>6 KB</td>
       </tr></tbody></table>
   </div>
 
   <div class="card">
-    <h2>Progressive Load Testing (autocannon (Node.js fallback; k6 CLI not installed on host))</h2>
-    <p><strong>Circuit Breaker:</strong> Safety circuit breaker triggered after 10 VUs (errorRate=100%, mem=74%)</p>
-    <table><thead><tr><th>VUs</th><th>Requests</th><th>Throughput</th><th>Avg Latency</th><th>p95/97.5</th><th>Error Rate</th><th>Host Mem</th></tr></thead><tbody>
+    <h2>Progressive Load Testing (Grafana k6 v2.4.0)</h2>
+    <p><strong>Circuit Breaker:</strong> Safety circuit breaker triggered after 1000 VUs (errorRate=84.76%, mem=77%)</p>
+    <table><thead><tr><th>VUs</th><th>Requests</th><th>OK / Fail</th><th>Throughput</th><th>p50 / p95 / p99</th><th>Error Rate</th><th>Host Mem</th></tr></thead><tbody>
       <tr>
         <td>10</td>
-        <td>0</td>
-        <td>0 req/s</td>
-        <td>0 ms</td>
-        <td>0 ms</td>
-        <td>100%</td>
+        <td>454</td>
+        <td>454 / 0</td>
+        <td>89 req/s</td>
+        <td>5.22 / 17.9 / 41.28 ms</td>
+        <td>0%</td>
         <td>74%</td>
+      </tr>
+      <tr>
+        <td>50</td>
+        <td>843</td>
+        <td>843 / 0</td>
+        <td>150 req/s</td>
+        <td>109.2 / 698.74 / 1598.17 ms</td>
+        <td>0%</td>
+        <td>74%</td>
+      </tr>
+      <tr>
+        <td>100</td>
+        <td>896</td>
+        <td>896 / 0</td>
+        <td>162 req/s</td>
+        <td>294.89 / 2140.3 / 2145.71 ms</td>
+        <td>0%</td>
+        <td>75%</td>
+      </tr>
+      <tr>
+        <td>250</td>
+        <td>1560</td>
+        <td>1560 / 0</td>
+        <td>264 req/s</td>
+        <td>729.27 / 1595.03 / 2552.04 ms</td>
+        <td>0%</td>
+        <td>76%</td>
+      </tr>
+      <tr>
+        <td>500</td>
+        <td>2055</td>
+        <td>1730 / 325</td>
+        <td>289 req/s</td>
+        <td>1119.71 / 5771.95 / 6602.23 ms</td>
+        <td>15.82%</td>
+        <td>76%</td>
+      </tr>
+      <tr>
+        <td>1000</td>
+        <td>2133</td>
+        <td>325 / 1808</td>
+        <td>241 req/s</td>
+        <td>0 / 7682.03 / 8029.47 ms</td>
+        <td>84.76%</td>
+        <td>77%</td>
       </tr></tbody></table>
   </div>
 
@@ -151,7 +197,7 @@
         <td><code>/login</code></td>
         <td>0</td>
         <td>1</td>
-        <td>2</td>
+        <td>0</td>
         <td>0</td>
       </tr>
       <tr>
@@ -163,7 +209,7 @@
       </tr>
       <tr>
         <td><code>/admin</code></td>
-        <td>1</td>
+        <td>0</td>
         <td>1</td>
         <td>0</td>
         <td>0</td>
@@ -177,7 +223,7 @@
       </tr>
       <tr>
         <td><code>/mobile</code></td>
-        <td>1</td>
+        <td>0</td>
         <td>0</td>
         <td>3</td>
         <td>0</td>
@@ -186,8 +232,8 @@
 
   <div class="card">
     <h2>Security &amp; Dependency Vulnerability Analysis</h2>
-    <p>OWASP ZAP CLI / Docker not installed on host; automated Playwright XSS, auth, and HTTP header security tests executed instead.</p>
-    <ul><li>tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix not available without expo@58.x major upgrade; keep expo isolated to mobile workspace.</li><li>@xmldom/xmldom & image-size (HIGH): compatible non-breaking updates available via targeted npm update.</li><li>postcss (HIGH): transitive under next@15.5.x; fix requires Next.js 16 major upgrade — schedule planned major upgrade after regression verification.</li><li>Never run npm audit fix --force blindly in this monorepo due to Expo React 18 vs Web React 19 alignment.</li></ul>
+    <p>OWASP ZAP 2.17.1 scan completed against http://127.0.0.1:3100/login (0 alert categories).</p>
+    <ul><li>tar (CRITICAL) & @expo/cli / cacache (HIGH): transitive under expo@55.x in apps/mobile. Non-breaking fix requires expo@58.x major upgrade.</li><li>css-select & domutils (HIGH): transitive under react-native-svg; fix requires react-native-svg@10.x major upgrade.</li><li>postcss (HIGH): transitive under next@15.x; fix requires Next.js 16 major upgrade.</li><li>Add security headers (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) in next.config.ts before production deployment.</li></ul>
   </div>
 </body>
 </html>

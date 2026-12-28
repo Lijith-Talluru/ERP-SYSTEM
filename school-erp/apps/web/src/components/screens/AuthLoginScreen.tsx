@@ -35,8 +35,8 @@ export function AuthLoginScreen({
   }
 
   return (
-    <div className="min-h-screen aurora-canvas flex items-center justify-center p-3 sm:p-6">
+    <main className="min-h-screen aurora-canvas flex items-center justify-center p-3 sm:p-6">
       <SignupFlowWeb particles onAccount={handleAccount} />
-    </div>
+    </main>
   );
 }

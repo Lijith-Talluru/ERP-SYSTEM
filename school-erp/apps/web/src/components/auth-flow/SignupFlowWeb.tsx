@@ -169,7 +169,7 @@ export function SignupFlowWeb({ particles = true, onAccount }: SignupFlowWebProp
                         value={passVal}
                         secret={!flow.showPassword}
                         autoComplete="current-password"
-                        error={flow.errors[passField] ?? (wrong ? 'Incorrect password (try oakridge123)' : undefined)}
+                        error={flow.errors[passField] ?? (wrong ? 'Incorrect password. Please check your credentials.' : undefined)}
                         right={
                           <button
                             type="button"
@@ -434,7 +434,7 @@ function ParentLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean
                 value={flow.parentPassword}
                 secret={!flow.showPassword}
                 autoComplete="current-password"
-                error={flow.errors['parent-password'] ?? (wrong ? 'Incorrect password (try oakridge123)' : undefined)}
+                error={flow.errors['parent-password'] ?? (wrong ? 'Incorrect password. Please check your credentials.' : undefined)}
                 right={
                   <button
                     type="button"
@@ -604,7 +604,7 @@ function AdminLoginForm({ flow, inert }: { flow: PortalAuthFlow; inert: boolean 
                 value={flow.adminPassword}
                 secret={!flow.showPassword}
                 autoComplete="current-password"
-                error={flow.errors['admin-password'] ?? (wrong ? 'Incorrect password (try oakridge123)' : undefined)}
+                error={flow.errors['admin-password'] ?? (wrong ? 'Incorrect password. Please check your credentials.' : undefined)}
                 right={
                   <button
                     type="button"

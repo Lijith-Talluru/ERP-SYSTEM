@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node -e \"const fs=require('fs'),p=require('path');const src=p.resolve('../../node_modules/styled-jsx'),dst=p.resolve('node_modules/styled-jsx');if(fs.existsSync(src)&&!fs.existsSync(dst))fs.cpSync(src,dst,{recursive:true});\"",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"
