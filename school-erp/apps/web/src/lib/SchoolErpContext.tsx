@@ -79,16 +79,6 @@ export interface PtmBooking {
   note: string;
 }
 
-export interface TransportInfo {
-  routeCode: string;
-  busNumber: string;
-  stopName: string;
-  pickupTime: string;
-  dropTime: string;
-  driverName: string;
-  driverPhone: string;
-}
-
 export interface SyllabusItem {
   id: string;
   classKey: string;
@@ -144,7 +134,6 @@ interface SchoolErpContextValue {
   addHomework: (input: Omit<HomeworkItem, 'id' | 'postedAt'>) => void;
   ptmBookings: PtmBooking[];
   bookPtmSlot: (input: Omit<PtmBooking, 'id'>) => void;
-  getStudentTransport: (studentId: string, className: string) => TransportInfo;
   syllabusProgress: SyllabusItem[];
   updateSyllabusProgress: (input: Omit<SyllabusItem, 'id' | 'updatedAt'>) => void;
   substitutions: SubstitutionRecord[];
@@ -929,16 +918,6 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const getStudentTransport = useCallback((studentId: string, className: string): TransportInfo => {
-    const routes: TransportInfo[] = [
-      { routeCode: 'Route R-04', busNumber: 'KA-01-ER-4404', stopName: 'Whitefield Main Gate', pickupTime: '07:25 AM', dropTime: '03:45 PM', driverName: 'Ramesh Gowda', driverPhone: '+91 98450 22104' },
-      { routeCode: 'Route R-07', busNumber: 'KA-01-ER-4407', stopName: 'Indiranagar 100ft Rd', pickupTime: '07:35 AM', dropTime: '03:50 PM', driverName: 'Suresh Babu', driverPhone: '+91 98450 22107' },
-      { routeCode: 'Route R-02', busNumber: 'KA-01-ER-4402', stopName: 'HSR Layout Sector 2', pickupTime: '07:20 AM', dropTime: '03:40 PM', driverName: 'Mahesh Kumar', driverPhone: '+91 98450 22102' },
-    ];
-    const hash = (studentId + className).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    return routes[hash % routes.length];
-  }, []);
-
   const updateSyllabusProgress = useCallback((input: Omit<SyllabusItem, 'id' | 'updatedAt'>) => {
     setSyllabusProgress((prev) => [
       { ...input, id: `syl-${Date.now()}`, updatedAt: 'Just now' },
@@ -1020,7 +999,6 @@ export function SchoolErpProvider({ children }: { children: React.ReactNode }) {
         addHomework,
         ptmBookings,
         bookPtmSlot,
-        getStudentTransport,
         syllabusProgress,
         updateSyllabusProgress,
         substitutions,

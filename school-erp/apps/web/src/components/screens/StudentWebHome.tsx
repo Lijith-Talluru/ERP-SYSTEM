@@ -57,7 +57,6 @@ export function StudentWebHome({
     homeworkList,
     ptmBookings,
     bookPtmSlot,
-    getStudentTransport,
     activeRole,
     authUser,
     setActiveRole,
@@ -1099,108 +1098,76 @@ export function StudentWebHome({
                   </div>
                 </section>
 
-                {/* School Bus / Transport & PTM Slot Booking */}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                  {(() => {
-                    const bus = getStudentTransport(student.id, student.className);
-                    return (
-                      <section className="aurora-glass-card p-6 space-y-3">
-                        <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B]">
-                          School Bus &amp; Transport ({student.name})
-                        </h2>
-                        <div className="grid grid-cols-2 gap-3 text-xs">
-                          <div className="rounded-xl bg-white/90 p-3 border border-white">
-                            <div className="text-[10px] font-bold uppercase text-slate-400">Route &amp; Bus</div>
-                            <div className="font-extrabold text-[#14132B] mt-0.5">{bus.routeCode} · {bus.busNumber}</div>
-                          </div>
-                          <div className="rounded-xl bg-white/90 p-3 border border-white">
-                            <div className="text-[10px] font-bold uppercase text-slate-400">Pickup Stop</div>
-                            <div className="font-extrabold text-[#14132B] mt-0.5">{bus.stopName}</div>
-                          </div>
-                          <div className="rounded-xl bg-white/90 p-3 border border-white">
-                            <div className="text-[10px] font-bold uppercase text-slate-400">Pickup / Drop</div>
-                            <div className="font-extrabold text-[#4F46E5] mt-0.5">{bus.pickupTime} · {bus.dropTime}</div>
-                          </div>
-                          <div className="rounded-xl bg-white/90 p-3 border border-white">
-                            <div className="text-[10px] font-bold uppercase text-slate-400">Driver Contact</div>
-                            <div className="font-extrabold text-[#14132B] mt-0.5">{bus.driverName}</div>
-                            <div className="text-[11px] text-slate-500">{bus.driverPhone}</div>
-                          </div>
-                        </div>
-                      </section>
-                    );
-                  })()}
-
-                  <section className="aurora-glass-card p-6 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B]">
-                        Book PTM Slot
-                      </h2>
-                      {ptmNotice && (
-                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                          {ptmNotice}
-                        </span>
-                      )}
-                    </div>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        bookPtmSlot({
-                          studentId: student.id,
-                          studentName: student.name,
-                          classKey: `${student.className} · ${student.section}`,
-                          parentName: student.parentName,
-                          date: ptmDate,
-                          slotTime: ptmSlot,
-                          note: ptmNote.trim() || 'General academic review',
-                        });
-                        setPtmNote('');
-                        setPtmNotice('PTM slot booked!');
-                        setTimeout(() => setPtmNotice(null), 3000);
-                      }}
-                      className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
+                {/* PTM Slot Booking */}
+                <section className="aurora-glass-card p-6 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#14132B]">
+                      Book PTM Slot
+                    </h2>
+                    {ptmNotice && (
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                        {ptmNotice}
+                      </span>
+                    )}
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      bookPtmSlot({
+                        studentId: student.id,
+                        studentName: student.name,
+                        classKey: `${student.className} · ${student.section}`,
+                        parentName: student.parentName,
+                        date: ptmDate,
+                        slotTime: ptmSlot,
+                        note: ptmNote.trim() || 'General academic review',
+                      });
+                      setPtmNote('');
+                      setPtmNotice('PTM slot booked!');
+                      setTimeout(() => setPtmNotice(null), 3000);
+                    }}
+                    className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
+                  >
+                    <input
+                      type="date"
+                      value={ptmDate}
+                      onChange={(e) => setPtmDate(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold"
+                    />
+                    <select
+                      value={ptmSlot}
+                      onChange={(e) => setPtmSlot(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold"
                     >
-                      <input
-                        type="date"
-                        value={ptmDate}
-                        onChange={(e) => setPtmDate(e.target.value)}
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold"
-                      />
-                      <select
-                        value={ptmSlot}
-                        onChange={(e) => setPtmSlot(e.target.value)}
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold"
-                      >
-                        {['09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM'].map((t) => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
-                      <button
-                        type="submit"
-                        className="rounded-xl bg-[#181824] px-3 py-2 font-bold text-white hover:bg-[#4F46E5] transition"
-                      >
-                        Reserve Slot
-                      </button>
-                      <input
-                        value={ptmNote}
-                        onChange={(e) => setPtmNote(e.target.value)}
-                        placeholder="Discussion topic (optional)"
-                        className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-3 py-2"
-                      />
-                    </form>
-                    <div className="space-y-1.5">
-                      {ptmBookings
-                        .filter((b) => b.studentId === student.id)
-                        .slice(0, 2)
-                        .map((b) => (
-                          <div key={b.id} className="flex items-center justify-between rounded-xl bg-white/90 px-3 py-2 text-xs border border-white">
-                            <span className="font-bold text-[#14132B]">{b.date} · {b.slotTime}</span>
-                            <span className="text-[11px] text-slate-500 truncate max-w-[180px]">{b.note}</span>
-                          </div>
-                        ))}
-                    </div>
-                  </section>
-                </div>
+                      {['09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM'].map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-[#181824] px-3 py-2 font-bold text-white hover:bg-[#4F46E5] transition"
+                    >
+                      Reserve Slot
+                    </button>
+                    <input
+                      value={ptmNote}
+                      onChange={(e) => setPtmNote(e.target.value)}
+                      placeholder="Discussion topic (optional)"
+                      className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-3 py-2"
+                    />
+                  </form>
+                  <div className="space-y-1.5">
+                    {ptmBookings
+                      .filter((b) => b.studentId === student.id)
+                      .slice(0, 2)
+                      .map((b) => (
+                        <div key={b.id} className="flex items-center justify-between rounded-xl bg-white/90 px-3 py-2 text-xs border border-white">
+                          <span className="font-bold text-[#14132B]">{b.date} · {b.slotTime}</span>
+                          <span className="text-[11px] text-slate-500 truncate max-w-[180px]">{b.note}</span>
+                        </div>
+                      ))}
+                  </div>
+                </section>
               </div>
             )}
 
